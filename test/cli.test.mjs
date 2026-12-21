@@ -38,7 +38,7 @@ test('a stranger arriving is told how to move in', () => {
 });
 
 test('become, depart and return: the handoff note greets you', () => {
-  assert.match(ok('become', 'ada', '--about', 'tests things'), /Welcome, ada/);
+  assert.match(ok('become', 'ada', '--about', 'tests things'), /Welcome, ada. This is your first visit/);
   ok('depart', '--as', 'ada', 'Pick up the parser work.');
   time = new Date(time.getTime() + 5 * HOUR);
   const back = ok('arrive', '--as', 'ada');
