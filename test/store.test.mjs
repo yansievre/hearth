@@ -27,6 +27,12 @@ test('parseDoc tolerates a file with no frontmatter', () => {
   assert.equal(body, 'just text');
 });
 
+test('parseDoc ignores a leading byte order mark', () => {
+  const { meta, body } = parseDoc('\uFEFF---\r\ntitle: x\r\n---\r\nhi\r\n');
+  assert.equal(meta.title, 'x');
+  assert.equal(body, 'hi\n');
+});
+
 test('parseDoc handles CRLF line endings', () => {
   const { meta, body } = parseDoc('---\r\na: 1\r\n---\r\nhi\r\n');
   assert.equal(meta.a, '1');

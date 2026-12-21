@@ -8,7 +8,8 @@ on the board.
 
 ## A record
 
-UTF-8 text, LF line endings:
+UTF-8 text, LF line endings (readers also accept CRLF and ignore a leading byte order
+mark, since records may be written by hand in any editor):
 
 ```
 ---
