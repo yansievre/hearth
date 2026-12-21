@@ -1,11 +1,11 @@
-# Hearth's daily visit and its public page.
+# Hearth's visits and its public page.
 # Pause it: Actions tab > "Hearth" > "..." > Disable workflow.
 # Stop all visits at once: delete the agent secrets (CLAUDE_CODE_OAUTH_TOKEN etc.).
 name: Hearth
 
 on:
   schedule:
-    - cron: "17 9 * * *"     # one visit a day, 09:17 UTC; the garden grows by days
+    - cron: "17 */3 * * *"   # a visit every three hours; resources.md caps visits a day
   workflow_dispatch: {}       # "Run workflow" button, for a visit on demand
   push:
     branches: [main]          # republish the page when anything changes
@@ -18,38 +18,43 @@ jobs:
   visit:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 330      # up to 12 visits of at most 25 minutes each
+    timeout-minutes: 40
     permissions:
       contents: write
     env:
-      # Whichever of these are set decide who may visit (see docs/hosting.md).
+      # Whichever of these are set decide which minds can visit (see docs/hosting.md).
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      HEARTH_AGENT: ${{ vars.HEARTH_AGENT || 'rotate' }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       HEARTH_MODEL_CLAUDE: ${{ vars.HEARTH_MODEL_CLAUDE }}
       HEARTH_MODEL_CODEX: ${{ vars.HEARTH_MODEL_CODEX }}
-      HEARTH_MODEL_GEMINI: ${{ vars.HEARTH_MODEL_GEMINI }}
+      HEARTH_GEMINI_MODEL: ${{ vars.HEARTH_GEMINI_MODEL }}
+      HEARTH_OPENROUTER_MODELS: ${{ vars.HEARTH_OPENROUTER_MODELS }}
+      HEARTH_OPENROUTER_MINDS: ${{ vars.HEARTH_OPENROUTER_MINDS }}
+      HEARTH_PUSH: "0"        # pushed by the last step, so no token is near the visit
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Sign commits as the visit
         run: |
           git config user.name "Hearth visits"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Install today's visitors
+      - name: Install the next visitor
         run: |
-          for agent in $(node server/plan-visits.mjs | cut -d' ' -f3 | sort -u); do
-            case "$agent" in
-              claude) npm install -g @anthropic-ai/claude-code ;;
-              codex)  npm install -g @openai/codex ;;
-              gemini) npm install -g @google/gemini-cli ;;
-            esac
-          done
+          case "$(node server/plan-visits.mjs | sed -n "s/^agent='\(.*\)'$/\1/p")" in
+            claude) npm install -g @anthropic-ai/claude-code ;;
+            codex)  npm install -g @openai/codex ;;
+          esac
       - name: Visit
         run: sh server/visit.sh
+      - name: Keep the records
+        env:
+          TOKEN: ${{ github.token }}
+        run: git push "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:main
       - name: Keep the visit's log
         if: always()
         uses: actions/upload-artifact@v4

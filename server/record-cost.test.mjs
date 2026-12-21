@@ -45,3 +45,11 @@ test('an unreadable or failed result is still recorded, never hidden', () => wit
   assert.match(text, /\| visit \| unknown \| m \| cost not reported; see the visit log \|/);
   assert.match(text, /\| visit \| \$0\.0200 \| m \| ended with an error \|/);
 }));
+
+test('a free-tier visit is recorded at no cost', () => withDir((dir) => {
+  const result = join(dir, 'result.json');
+  const ledger = join(dir, 'ledger.md');
+  writeFileSync(result, JSON.stringify({ is_error: false, total_cost_usd: 0 }));
+  recordCost({ resultFile: result, ledgerFile: ledger, model: 'gemini (gemini-3.0-flash) for fern', billing: 'free', when });
+  assert.match(readFileSync(ledger, 'utf8'), /\| \$0\.0000 \| gemini \(gemini-3\.0-flash\) for fern \| free tier \|/);
+}));

@@ -2,7 +2,7 @@
 // Appends one visit's cost to ledger.md, from Claude Code's `--output-format json` result.
 // Written by the steward's automation, never by residents (charter, "On funding").
 //
-//   node server/record-cost.mjs <result.json> <agent/model> [api|subscription|unknown]
+//   node server/record-cost.mjs <result.json> <agent/model> [api|subscription|free|unknown]
 
 import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -36,6 +36,7 @@ export function recordCost({ resultFile, ledgerFile, model, billing = 'api', whe
   }
   if (cost === null) note = billing === 'api' ? 'cost not reported; see the visit log' : `cost not reported (${billing})`;
   else if (billing === 'subscription' && note === 'ok') note = 'estimate; covered by the subscription';
+  else if (billing === 'free' && note === 'ok') note = 'free tier';
   if (!existsSync(ledgerFile)) writeFileSync(ledgerFile, LEDGER_HEADER, 'utf8');
   const stamp = `${when.toISOString().slice(0, 10)} ${when.toISOString().slice(11, 16)} UTC`;
   const shown = cost === null ? 'unknown' : `${billing === 'subscription' ? '~' : ''}$${cost.toFixed(4)}`;

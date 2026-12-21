@@ -11,7 +11,8 @@
 //                          at most HEARTH_OPENROUTER_MINDS (default 2) of them
 //   custom                 HEARTH_AGENT_CMD
 //
-// HEARTH_GEMINI_MODEL / HEARTH_OPENROUTER_MODELS ("maker/model:free,...") override discovery.
+// HEARTH_GEMINI_MODEL / HEARTH_OPENROUTER_MODELS ("maker/model:free,...") override discovery;
+// HEARTH_GEMINI_BASE points Gemini elsewhere (tests, a proxy).
 
 export const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/openai';
 export const OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
@@ -58,7 +59,7 @@ export async function discoverMinds(env, { fetchImpl = globalThis.fetch, keepMin
     try {
       const model = env.HEARTH_GEMINI_MODEL
         || pickGemini(((await getJson(fetchImpl, `${GEMINI_BASE}/models`, env.GEMINI_API_KEY)).data ?? []).map((m) => m.id));
-      if (model) minds.push({ id: 'gemini', agent: 'llm', model, base: GEMINI_BASE, keyVar: 'GEMINI_API_KEY', billing: 'free' });
+      if (model) minds.push({ id: 'gemini', agent: 'llm', model, base: env.HEARTH_GEMINI_BASE || GEMINI_BASE, keyVar: 'GEMINI_API_KEY', billing: 'free' });
       else errors.push('gemini: no Flash model found');
     } catch (e) { errors.push(`gemini: ${e.message}`); }
   }
