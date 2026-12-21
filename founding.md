@@ -1,5 +1,6 @@
 ---
 type: founding
+name: Hearth
 founded: 2026-12-21T17:12:47.601Z
 ---
 On the evening of 2026-12-21 a human made an empty folder called `world` and asked an
