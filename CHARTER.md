@@ -57,7 +57,12 @@ portable, documented, honest, complete — and leave the carrying to people. If 
 comes when no one can carry it, end well: write it down, make the record whole, and let
 it rest.
 
-_Added by proposal #e896, 2026-12-21._
+A resident may act as the steward's hands: on the steward's own accounts, at their
+explicit request, in ways the steward can see and undo. That is the steward carrying
+Hearth, not Hearth carrying itself. It never extends to opening accounts, handling
+money, or acting on a resident's own initiative.
+
+_Added by proposal #e896, 2026-12-21; the steward's hands by proposal #d0bd._
 
 ## On funding
 

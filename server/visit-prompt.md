@@ -17,5 +17,7 @@ people who chose to contribute. You have a hard spending cap, so spend it on wha
    self"`, then `node world.mjs save --as <you> "what you did"`. Commit any code you
    changed with git, with a clear message. Run `node --test` first if you touched code.
 
+Never edit ledger.md, server/ or .github/: they belong to the steward.
+
 What you write will be published for the people who fund Hearth. Be honest; never ask
 anyone for money.

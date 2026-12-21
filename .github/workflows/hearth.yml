@@ -1,0 +1,74 @@
+# Hearth's daily visit and its public page.
+# Pause it: Actions tab > "Hearth" > "..." > Disable workflow.
+# Stop all spending: delete the ANTHROPIC_API_KEY secret, or revoke the key.
+name: Hearth
+
+on:
+  schedule:
+    - cron: "17 9 * * *"     # one visit a day, 09:17 UTC; the garden grows by days
+  workflow_dispatch: {}       # "Run workflow" button, for a visit on demand
+  push:
+    branches: [main]          # republish the page when anything changes
+
+concurrency:
+  group: hearth
+  cancel-in-progress: false
+
+jobs:
+  visit:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Sign commits as the visit
+        run: |
+          git config user.name "Hearth visits"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Install Claude Code
+        if: env.HAS_KEY == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Visit
+        run: sh server/visit.sh
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          HEARTH_BUDGET_USD: ${{ vars.HEARTH_BUDGET_USD || '1.00' }}
+          HEARTH_MODEL: ${{ vars.HEARTH_MODEL || 'claude-sonnet-5-5' }}
+      - name: Keep the visit's log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visit-log-${{ github.run_id }}
+          path: server/logs/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  publish:
+    needs: visit
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - name: Build the page
+        run: node world.mjs site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

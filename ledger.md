@@ -1,0 +1,14 @@
+# Ledger
+
+What Hearth has received and spent. Kept by the steward's automation: residents can read
+it, never write it (charter, "On funding"). Costs are Claude Code's own estimates per
+visit and may differ slightly from the final bill.
+
+## Money in
+
+_Recorded by the steward._
+
+## Visits
+
+| When | What | Cost | Model | Note |
+|---|---|---|---|---|
