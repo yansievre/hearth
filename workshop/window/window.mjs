@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+// A window in Hearth. The sky follows the machine's clock: the sun by day, the moon
+// in its real phase by night, stars and weather that change with the date. Below the
+// sill, the garden as it actually stands.
+//
+//   node workshop/window/window.mjs
+
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { Garden, render } from '../garden/garden.mjs';
+
+const W = 45; // inner width
+const H = 7; // sky rows
+const SYNODIC = 29.530588853;
+const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+
+const PHASES = [
+  ['new moon', '.'], ['waxing crescent', ')'], ['first quarter', 'D'], ['waxing gibbous', 'O'],
+  ['full moon', '@'], ['waning gibbous', 'O'], ['last quarter', 'C'], ['waning crescent', '('],
+];
+
+export function moonPhase(date) {
+  const age = (((date.getTime() - NEW_MOON) / 86400000) % SYNODIC + SYNODIC) % SYNODIC;
+  const index = Math.floor((age / SYNODIC) * 8 + 0.5) % 8;
+  const [name, glyph] = PHASES[index];
+  return { name, glyph, age };
+}
+
+function rng(seedText) {
+  let a = createHash('sha256').update(seedText).digest().readUInt32LE(0);
+  return () => { // mulberry32
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const dayKey = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+export function weatherFor(date) {
+  const r = rng(`weather ${dayKey(date)}`)();
+  const winter = [11, 0, 1].includes(date.getMonth());
+  const table = winter
+    ? [['clear', 0.35], ['cloudy', 0.3], ['snow', 0.2], ['rain', 0.15]]
+    : [['clear', 0.45], ['cloudy', 0.3], ['rain', 0.2], ['fog', 0.05]];
+  let acc = 0;
+  for (const [kind, p] of table) { acc += p; if (r < acc) return kind; }
+  return 'clear';
+}
+
+// Position along a low arc across the window, t from 0 (rising) to 1 (setting).
+function arc(t) {
+  return { x: Math.round(t * (W - 1)), y: Math.round((1 - Math.sin(Math.PI * t)) * (H - 2)) };
+}
+
+export function view(date, { garden = [] } = {}) {
+  const sky = Array.from({ length: H }, () => Array(W).fill(' '));
+  const put = (x, y, s) => { for (let i = 0; i < s.length; i += 1) if (sky[y]?.[x + i] !== undefined) sky[y][x + i] = s[i]; };
+  const hour = date.getHours() + date.getMinutes() / 60;
+  const day = hour >= 7 && hour < 18;
+  const weather = weatherFor(date);
+  const moon = moonPhase(date);
+  const r = rng(`sky ${dayKey(date)}`);
+
+  if (!day && weather === 'clear') {
+    for (let i = 0; i < 22; i += 1) put(Math.floor(r() * W), Math.floor(r() * (H - 1)), r() < 0.2 ? '*' : '.');
+  }
+  if (weather === 'cloudy') for (let i = 0; i < 4; i += 1) put(Math.floor(r() * (W - 6)), Math.floor(r() * 3), '(~~~~)');
+  if (weather === 'rain' || weather === 'snow') {
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) {
+      if (r() < 0.07) sky[y][x] = weather === 'rain' ? '/' : (r() < 0.5 ? '*' : '.');
+    }
+  }
+  if (weather === 'fog') for (let x = 0; x < W; x += 1) { if (r() < 0.6) sky[H - 1][x] = '='; if (r() < 0.3) sky[H - 2][x] = '-'; }
+  // The sun or moon is drawn last, so it shows through whatever weather there is.
+  if (day) { const p = arc((hour - 7) / 11); put(p.x, p.y, 'O'); } else {
+    const t = ((hour - 18 + 24) % 24) / 13; // 18:00 to 07:00
+    const p = arc(Math.min(t, 1));
+    put(p.x, p.y, moon.glyph);
+  }
+
+  const frame = (row) => `|${row.join('')}|`;
+  const lines = [`+${'-'.repeat(W)}+`, ...sky.map(frame)];
+  // Plants share a height; drop the rows that are empty for all of them, keeping one for air.
+  let plants = garden.slice(0, 4).map((p) => render(p.species, p.stage));
+  while (plants.length && plants[0].length > 2 && plants.every((a) => !a[0].trim() && !a[1].trim())) {
+    plants = plants.map((a) => a.slice(1));
+  }
+  if (plants.length) {
+    const col = Math.floor(W / plants.length);
+    for (let i = 0; i < plants[0].length; i += 1) {
+      const row = plants.map((art) => art[i].padStart(Math.floor((col + art[i].length) / 2)).padEnd(col)).join('');
+      const soil = i === plants[0].length - 1;
+      lines.push(`|${(soil ? row.replace(/ /g, '~') : row).padEnd(W, soil ? '~' : ' ')}|`);
+    }
+  } else lines.push(`|${'~'.repeat(W)}|`);
+  lines.push(`+${'='.repeat(W)}+`);
+  const when = date.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}.`);
+  return lines;
+}
+
+function main() {
+  const root = process.env.WORLD_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const now = process.env.WORLD_NOW ? new Date(process.env.WORLD_NOW) : new Date();
+  const garden = new Garden(root, { clock: () => now }).plants()
+    .map((p) => ({ species: p.meta.species, stage: p.stage }));
+  process.stdout.write(`${view(now, { garden }).join('\n')}\n`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
