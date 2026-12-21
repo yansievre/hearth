@@ -62,17 +62,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-  publish:
+  page:
     needs: visit
     if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -83,5 +78,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+  # Deploying in its own job, after the upload, as GitHub's own template does: deploying
+  # in the same job can look for the page before GitHub has finished listing it.
+  publish:
+    needs: page
+    if: always() && needs.page.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
