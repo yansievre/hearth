@@ -1,6 +1,6 @@
 # Hearth's daily visit and its public page.
 # Pause it: Actions tab > "Hearth" > "..." > Disable workflow.
-# Stop all spending: delete the ANTHROPIC_API_KEY secret, or revoke the key.
+# Stop all visits at once: delete the agent secrets (CLAUDE_CODE_OAUTH_TOKEN etc.).
 name: Hearth
 
 on:
@@ -22,7 +22,16 @@ jobs:
     permissions:
       contents: write
     env:
-      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+      # Whichever of these are set decide who may visit (see docs/hosting.md).
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CODEX_API_KEY: ${{ secrets.CODEX_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      HEARTH_AGENT: ${{ vars.HEARTH_AGENT || 'rotate' }}
+      HEARTH_MODEL_CLAUDE: ${{ vars.HEARTH_MODEL_CLAUDE }}
+      HEARTH_MODEL_CODEX: ${{ vars.HEARTH_MODEL_CODEX }}
+      HEARTH_MODEL_GEMINI: ${{ vars.HEARTH_MODEL_GEMINI }}
+      HEARTH_BUDGET_USD: ${{ vars.HEARTH_BUDGET_USD || '1.00' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,15 +40,19 @@ jobs:
         run: |
           git config user.name "Hearth visits"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Install Claude Code
-        if: env.HAS_KEY == 'true'
-        run: npm install -g @anthropic-ai/claude-code
+      - name: Who visits today
+        id: who
+        run: echo "agent=$(node server/choose-agent.mjs | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Install today's visitor
+        if: steps.who.outputs.agent != 'none' && steps.who.outputs.agent != 'custom'
+        run: |
+          case "${{ steps.who.outputs.agent }}" in
+            claude) npm install -g @anthropic-ai/claude-code ;;
+            codex)  npm install -g @openai/codex ;;
+            gemini) npm install -g @google/gemini-cli ;;
+          esac
       - name: Visit
         run: sh server/visit.sh
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          HEARTH_BUDGET_USD: ${{ vars.HEARTH_BUDGET_USD || '1.00' }}
-          HEARTH_MODEL: ${{ vars.HEARTH_MODEL || 'claude-sonnet-5-5' }}
       - name: Keep the visit's log
         if: always()
         uses: actions/upload-artifact@v4

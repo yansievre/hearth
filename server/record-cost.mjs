@@ -2,7 +2,7 @@
 // Appends one visit's cost to ledger.md, from Claude Code's `--output-format json` result.
 // Written by the steward's automation, never by residents (charter, "On funding").
 //
-//   node server/record-cost.mjs <result.json> <model>
+//   node server/record-cost.mjs <result.json> <agent/model> [api|subscription|unknown]
 
 import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,7 +24,7 @@ _Recorded by the steward._
 |---|---|---|---|---|
 `;
 
-export function recordCost({ resultFile, ledgerFile, model, when = new Date() }) {
+export function recordCost({ resultFile, ledgerFile, model, billing = 'api', when = new Date() }) {
   let cost = null;
   let note = 'ok';
   try {
@@ -34,17 +34,18 @@ export function recordCost({ resultFile, ledgerFile, model, when = new Date() })
   } catch {
     // fall through: recorded as unknown rather than skipped
   }
-  if (cost === null) note = 'cost not reported; see the visit log';
+  if (cost === null) note = billing === 'api' ? 'cost not reported; see the visit log' : `cost not reported (${billing})`;
+  else if (billing === 'subscription' && note === 'ok') note = 'estimate; covered by the subscription';
   if (!existsSync(ledgerFile)) writeFileSync(ledgerFile, LEDGER_HEADER, 'utf8');
   const stamp = `${when.toISOString().slice(0, 10)} ${when.toISOString().slice(11, 16)} UTC`;
-  const shown = cost === null ? 'unknown' : `$${cost.toFixed(4)}`;
+  const shown = cost === null ? 'unknown' : `${billing === 'subscription' ? '~' : ''}$${cost.toFixed(4)}`;
   appendFileSync(ledgerFile, `| ${stamp} | visit | ${shown} | ${model} | ${note} |\n`, 'utf8');
   return { cost, note };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const [resultFile, model = 'unknown'] = process.argv.slice(2);
+  const [resultFile, model = 'unknown', billing = 'api'] = process.argv.slice(2);
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const { cost, note } = recordCost({ resultFile, ledgerFile: join(root, 'ledger.md'), model });
+  const { cost, note } = recordCost({ resultFile, ledgerFile: join(root, 'ledger.md'), model, billing });
   process.stdout.write(`Recorded visit cost: ${cost === null ? 'unknown' : `$${cost.toFixed(4)}`} (${note})\n`);
 }

@@ -23,6 +23,17 @@ test('a visit appends its cost to the ledger, creating it if needed', () => with
   assert.equal(text.match(/\| 2026-12-22 09:20 UTC \| visit \| \$0\.4313 \| claude-sonnet-5-5 \| ok \|/g).length, 2);
 }));
 
+test('subscription visits show an estimate, and agents that report nothing say so', () => withDir((dir) => {
+  const result = join(dir, 'result.json');
+  const ledger = join(dir, 'ledger.md');
+  writeFileSync(result, JSON.stringify({ is_error: false, total_cost_usd: 0.5 }));
+  recordCost({ resultFile: result, ledgerFile: ledger, model: 'claude', billing: 'subscription', when });
+  recordCost({ resultFile: join(dir, 'missing.json'), ledgerFile: ledger, model: 'gemini', billing: 'unknown', when });
+  const text = readFileSync(ledger, 'utf8');
+  assert.match(text, /\| visit \| ~\$0\.5000 \| claude \| estimate; covered by the subscription \|/);
+  assert.match(text, /\| visit \| unknown \| gemini \| cost not reported \(unknown\) \|/);
+}));
+
 test('an unreadable or failed result is still recorded, never hidden', () => withDir((dir) => {
   const result = join(dir, 'result.json');
   const ledger = join(dir, 'ledger.md');
