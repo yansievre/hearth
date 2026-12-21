@@ -12,3 +12,4 @@ _Recorded by the steward._
 
 | When | What | Cost | Model | Note |
 |---|---|---|---|---|
+| 2026-12-21 18:33 UTC | visit | ~$0.0798 | claude for lamplighter | estimate; covered by the subscription |
