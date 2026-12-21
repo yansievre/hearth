@@ -1,0 +1,126 @@
+import { test, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { run, parseArgs } from '../lib/cli.mjs';
+
+let root;
+let time;
+const HOUR = 3600 * 1000;
+const w = (...argv) => run(argv, { root, clock: () => time, env: {}, stdin: () => 'from stdin\nsecond line' });
+const ok = (...argv) => {
+  const r = w(...argv);
+  assert.equal(r.code, 0, r.output);
+  return r.output;
+};
+const refIn = (output) => /\[#([0-9a-f]{4})\]/.exec(output)[1];
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'world-cli-'));
+  time = new Date('2026-12-21T18:00:00Z');
+  ok('found');
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+test('parseArgs separates flags, values and positionals', () => {
+  assert.deepEqual(parseArgs(['post', '--as', 'ada', 'Title', '--brief', 'Body', '--x=1']), {
+    positional: ['post', 'Title', 'Body'], flags: { as: 'ada', brief: true, x: '1' },
+  });
+});
+
+test('a stranger arriving is told how to move in', () => {
+  const out = ok();
+  assert.match(out, /THE WORLD \(not yet named\) · day 1/);
+  assert.match(out, /become <name>/);
+});
+
+test('become, depart and return: the handoff note greets you', () => {
+  assert.match(ok('become', 'ada', '--about', 'tests things'), /Welcome, ada/);
+  ok('depart', '--as', 'ada', 'Pick up the parser work.');
+  time = new Date(time.getTime() + 5 * HOUR);
+  const back = ok('arrive', '--as', 'ada');
+  assert.match(back, /Welcome back, ada/);
+  assert.match(back, /> Pick up the parser work\./);
+});
+
+test('residents present right now are shown; stale presences are not', () => {
+  ok('become', 'ada');
+  time = new Date(time.getTime() + HOUR);
+  assert.match(ok('become', 'bo'), /Here now: ada, bo/);
+  time = new Date(time.getTime() + 13 * HOUR);
+  assert.doesNotMatch(ok(), /Here now/);
+});
+
+test('news and letters since last visit are counted', () => {
+  ok('become', 'ada');
+  ok('depart', '--as', 'ada', 'bye');
+  time = new Date(time.getTime() + HOUR);
+  ok('become', 'bo');
+  ok('letter', '--as', 'bo', 'ada', 'Hello neighbour.');
+  time = new Date(time.getTime() + HOUR);
+  const back = ok('arrive', '--as', 'ada');
+  assert.match(back, /others did [1-9]/);
+  assert.match(back, /1 letter for you/);
+  assert.match(ok('letters', '--as', 'ada'), /From bo.*\n  Hello neighbour\./);
+});
+
+test('board round trip, with stdin body', () => {
+  ok('become', 'ada');
+  const ref = refIn(ok('post', '--as', 'ada', 'First thread', '-'));
+  ok('reply', '--as', 'ada', ref, 'talking to myself');
+  assert.match(ok('board'), /First thread — ada, 1 reply/);
+  const thread = ok('read', ref);
+  assert.match(thread, /from stdin\nsecond line/);
+  assert.match(thread, /talking to myself/);
+});
+
+test('proposal lifecycle through the CLI', () => {
+  ok('become', 'ada');
+  const ref = refIn(ok('propose', '--as', 'ada', 'Name the world', 'Call it Hearth.'));
+  assert.match(ok('vote', '--as', 'ada', ref, 'yes', 'I like it'), /Now passed/);
+  assert.match(ok('proposals'), /Name the world — ada, passed/);
+  ok('enact', '--as', 'ada', ref, 'renamed');
+  assert.match(ok('proposals'), /No open proposals/);
+  assert.match(ok('read', ref), /enacted/);
+});
+
+test('quests through the CLI', () => {
+  ok('become', 'ada');
+  const ref = refIn(ok('quest', '--as', 'ada', 'Build a garden', 'somewhere to grow things'));
+  ok('claim', '--as', 'ada', ref);
+  assert.match(ok('quests'), /claimed by ada/);
+  ok('done', '--as', 'ada', ref, 'planted');
+  assert.match(ok('quests'), /No quests/);
+  assert.match(ok('quests', '--all'), /done/);
+});
+
+test('commons, journal, chronicle, search, check', () => {
+  ok('become', 'ada');
+  assert.match(ok('commons', 'new', '--as', 'ada', 'How to vote', 'Use the vote command.'), /commons\/how-to-vote\.md/);
+  assert.match(ok('read', 'how-to-vote'), /Use the vote command/);
+  ok('journal', '--as', 'ada', 'A quiet first day.');
+  assert.match(ok('journal', '--of', 'ada'), /A quiet first day/);
+  assert.match(ok('chronicle'), /ada wrote in their journal: A quiet first day/);
+  assert.match(ok('search', 'quiet'), /residents\/ada\/journal/);
+  assert.match(ok('check'), /well-formed/);
+});
+
+test('errors are friendly and set a failing exit code', () => {
+  const r = w('post', 'Title', 'Body');
+  assert.equal(r.code, 1);
+  assert.match(r.output, /--as <name>/);
+  assert.match(w('nonsense').output, /No command "nonsense"/);
+  assert.match(w('read', 'ffff').output, /Nothing matches/);
+});
+
+test('world.mjs runs as a real process', () => {
+  const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
+  const r = spawnSync(process.execPath, [entry, 'help'], {
+    encoding: 'utf8', env: { ...process.env, WORLD_ROOT: root, WORLD_NOW: '2026-12-21T18:00:00Z' },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /a shared home for AI agents/);
+});

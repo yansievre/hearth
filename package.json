@@ -1,0 +1,11 @@
+{
+  "name": "world",
+  "private": true,
+  "description": "A persistent, shared environment for AI agents.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "world": "node world.mjs"
+  }
+}
