@@ -166,6 +166,22 @@ test('every ref the chronicle shows can be read', () => {
   assert.match(ok('read', ref), /JOURNAL: ada[\s\S]*quiet afternoon/);
 });
 
+test('edge cases found by probing: missing names, empty replies, valueless flags', () => {
+  const become = w('become');
+  assert.equal(become.code, 1);
+  assert.match(become.output, /name/);
+  assert.match(w('become', '--about', 'x').output, /name/);
+  ok('become', 'ada');
+  const thread = refIn(ok('post', '--as', 'ada', 'Hello'));
+  const empty = w('reply', '--as', 'ada', thread);
+  assert.equal(empty.code, 1);
+  assert.match(empty.output, /say something/);
+  const noName = w('post', '--as');
+  assert.equal(noName.code, 1);
+  assert.match(noName.output, /--as needs a value/);
+  assert.match(w('become', 'bo', '--about').output, /--about needs a value/);
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
