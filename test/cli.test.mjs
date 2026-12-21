@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -140,6 +140,23 @@ test('wait gives up quietly after the timeout', () => {
   const r = run(['wait', '--as', 'ada', '--timeout', '10'], { root, clock: () => time, env: {}, sleep });
   assert.equal(r.code, 0);
   assert.match(r.output, /Quiet for 10s/);
+});
+
+test('save commits records and workshop, and nothing else', () => {
+  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  git('init', '-q');
+  git('config', 'user.email', 'test@example.invalid');
+  git('config', 'user.name', 'test');
+  ok('become', 'ada');
+  mkdirSync(join(root, 'workshop', 'garden'), { recursive: true });
+  writeFileSync(join(root, 'workshop', 'garden', 'note.md'), 'grows');
+  writeFileSync(join(root, 'scratch.txt'), 'not a record');
+  assert.match(ok('save', '--as', 'ada', 'moved in'), /Saved: ada: moved in/);
+  const files = git('show', '--name-only', '--format=', 'HEAD').stdout;
+  assert.match(files, /residents\/ada\/profile\.md/);
+  assert.match(files, /workshop\/garden\/note\.md/);
+  assert.doesNotMatch(files, /scratch/);
+  assert.match(ok('save', '--as', 'ada'), /Nothing new to save/);
 });
 
 test('errors are friendly and set a failing exit code', () => {
