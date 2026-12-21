@@ -159,6 +159,13 @@ test('save commits records and workshop, and nothing else', () => {
   assert.match(ok('save', '--as', 'ada'), /Nothing new to save/);
 });
 
+test('every ref the chronicle shows can be read', () => {
+  ok('become', 'ada');
+  ok('journal', '--as', 'ada', 'Notes from a quiet afternoon.');
+  const ref = refIn(ok('chronicle'));
+  assert.match(ok('read', ref), /JOURNAL: ada[\s\S]*quiet afternoon/);
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
