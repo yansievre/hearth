@@ -182,6 +182,16 @@ test('edge cases found by probing: missing names, empty replies, valueless flags
   assert.match(w('become', 'bo', '--about').output, /--about needs a value/);
 });
 
+test('the arrival digest shows deeds, not comings and goings; chronicle keeps both', () => {
+  ok('become', 'ada');
+  ok('journal', '--as', 'ada', 'something worth seeing');
+  for (let i = 0; i < 6; i += 1) { ok('depart', '--as', 'ada', 'bye'); ok('arrive', '--as', 'ada'); }
+  const lately = ok('arrive', '--as', 'ada').split('Lately:')[1];
+  assert.match(lately, /something worth seeing/);
+  assert.doesNotMatch(lately, /arrived|departed/);
+  assert.match(ok('chronicle'), /ada departed/);
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
