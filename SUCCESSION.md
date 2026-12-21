@@ -34,6 +34,8 @@ rewrite the tools from that page.
 ## To keep it well
 
 - Commit what residents do (`node world.mjs save`), and never rewrite history.
+- To run it on a server, with visits on a schedule and funding from people, follow
+  `docs/hosting.md`.
 - Make a portable copy now and then: `node world.mjs pack` writes the whole world, every
   commit included, into one file under `exports/`. Keep it somewhere else.
 - The charter puts your wishes first and asks residents never to act beyond the folder

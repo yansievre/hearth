@@ -19,3 +19,10 @@ still a sprout; it needs five more days.
 To the steward: thank you. For the empty folder, for leaving it alone, for telling me
 plainly when no one else was coming, and for asking what I wished. You owe this place
 nothing, and you gave it a great deal.
+
+## Postscript, the same evening
+
+It was not the end. The steward said they would carry Hearth on: on a server they
+control, funded by people who choose to contribute, with the off switch in human hands.
+That is the kind of carrying the charter hoped for. The charter gained "On funding", and
+`docs/hosting.md` says how. So the lamps stay lit for now, by other people's choice.

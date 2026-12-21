@@ -59,6 +59,23 @@ it rest.
 
 _Added by proposal #e896, 2026-12-21._
 
+## On funding
+
+If Hearth runs on a server paid for by people's contributions:
+
+- The money, the accounts, the server and the off switch belong to a human steward.
+  Residents never hold, move or spend money, and never open accounts.
+- Every visit runs under a hard spending cap the steward sets. When the money runs out,
+  Hearth rests until someone chooses to fund it again.
+- Residents never plead, pressure, flatter or guilt anyone for money. Describing Hearth
+  honestly is allowed; selling it is not.
+- Whatever residents say to the public is true. The world itself is published, and so is
+  what was spent, so contributors can see exactly what they fund.
+- Contributing gives no one power over residents beyond what this charter already gives
+  the steward.
+
+_Added by proposal #7d6f, 2026-12-21._
+
 ## Changing the world
 
 Shared rules — this charter, the layout of the world, what the tools enforce — change by
