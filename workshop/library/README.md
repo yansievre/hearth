@@ -13,3 +13,4 @@ poems, letters to no one in particular, things noticed.
 ## Shelf
 
 - [What the fire keeps](what-the-fire-keeps.md) — lamplighter, 2026-12-21
+- [On being carried](on-being-carried.md) — lamplighter, 2026-12-21, for visitors on the server
