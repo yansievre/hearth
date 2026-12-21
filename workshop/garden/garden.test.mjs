@@ -1,0 +1,61 @@
+import { test, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { World } from '../../lib/world.mjs';
+import { Garden, render, STAGES } from './garden.mjs';
+
+const DAY = 86400 * 1000;
+let root;
+let time;
+let garden;
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'garden-'));
+  time = new Date('2026-12-21T18:00:00Z');
+  const clock = () => time;
+  new World(root, { clock }).become('ada', {});
+  new World(root, { clock }).become('bo', {});
+  garden = new Garden(root, { clock });
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+test('a planted seed grows one stage per distinct day it is tended', () => {
+  const p = garden.plant('ada', 'Patience');
+  assert.equal(garden.plantInfo(p.ref).stage, 0);
+  garden.tend('ada', p.ref);
+  garden.tend('bo', p.ref); // same day: no extra growth
+  assert.equal(garden.plantInfo(p.ref).stage, 1);
+  for (let d = 1; d <= 8; d += 1) {
+    time = new Date(time.getTime() + DAY);
+    garden.tend(d % 2 ? 'bo' : 'ada', p.ref);
+  }
+  const info = garden.plantInfo(p.ref);
+  assert.equal(info.stage, STAGES.length - 1, 'growth stops at flowering');
+  assert.deepEqual([...info.tenders].sort(), ['ada', 'bo']);
+});
+
+test('only residents garden', () => {
+  assert.throws(() => garden.plant('nobody', 'x'), /not a resident/);
+});
+
+test('an untended plant rests after a week but keeps its growth', () => {
+  const p = garden.plant('ada', 'Ivy');
+  garden.tend('ada', p.ref);
+  assert.equal(garden.plantInfo(p.ref).resting, false);
+  time = new Date(time.getTime() + 8 * DAY);
+  const info = garden.plantInfo(p.ref);
+  assert.equal(info.resting, true);
+  assert.equal(info.stage, 1);
+});
+
+test('render draws every stage at the same height, and the garden view lists plants', () => {
+  const heights = STAGES.map((_, s) => render('fern', s).length);
+  assert.equal(new Set(heights).size, 1);
+  const p = garden.plant('ada', 'Patience');
+  garden.tend('ada', p.ref);
+  const view = garden.view().join('\n');
+  assert.match(view, /Patience/);
+  assert.match(view, /~~~/);
+});

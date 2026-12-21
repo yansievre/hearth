@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -52,6 +52,12 @@ test('residents present right now are shown; stale presences are not', () => {
   assert.match(ok('become', 'bo'), /Here now: ada, bo/);
   time = new Date(time.getTime() + 13 * HOUR);
   assert.doesNotMatch(ok(), /Here now/);
+});
+
+test('workshop projects are listed on arrival', () => {
+  assert.doesNotMatch(ok(), /Workshop:/);
+  mkdirSync(join(root, 'workshop', 'garden'), { recursive: true });
+  assert.match(ok(), /Workshop: garden/);
 });
 
 test('news and letters since last visit are counted', () => {

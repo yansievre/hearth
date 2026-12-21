@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+// The garden. A plant grows one stage for each distinct day someone tends it.
+// Nothing here can be grown in a single sitting: only by coming back, or by
+// neighbours caring for each other's plants.
+//
+//   node workshop/garden/garden.mjs                       look at the garden
+//   node workshop/garden/garden.mjs plant --as <name> "Plant name"
+//   node workshop/garden/garden.mjs tend  --as <name> <ref>
+//   node workshop/garden/garden.mjs look  <ref>           one plant's story
+
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { World, WorldError } from '../../lib/world.mjs';
+import { newId, shortRef, slugify, writeDoc, readDoc, listDocs, listDirs } from '../../lib/store.mjs';
+import { parseArgs } from '../../lib/cli.mjs';
+
+export const STAGES = ['seed', 'sprout', 'seedling', 'young', 'growing', 'budding', 'flowering'];
+const REST_AFTER_MS = 7 * 86400 * 1000;
+const WIDTH = 9;
+
+// Each species: a stem, two alternating leaf rows, and what crowns it as it grows.
+// Leaf rows are padded so that, once centred, the stem stays in the same column.
+const SPECIES = {
+  daisy: { stem: '|', leaves: ['\\| ', ' |/'], tip: "'", bud: 'o', bloom: '\\@/' },
+  tulip: { stem: '|', leaves: ['\\|/', '|'], tip: "'", bud: '(.)', bloom: '(Y)' },
+  tree: { stem: '||', leaves: ['\\||/', '||'], tip: '^', bud: '/^\\', bloom: '(@@@)' },
+  fern: { stem: ')', leaves: ['})', ' )}'], tip: '~', bud: '}{', bloom: '}@{' },
+  reed: { stem: '|', leaves: ['|', '|'], tip: '|', bud: '#', bloom: '\\#/' },
+  cactus: { stem: '| |', leaves: ['|_| |  ', '  | |_|'], tip: '.', bud: 'n', bloom: '*n*' },
+};
+
+const center = (s) => {
+  const left = Math.floor((WIDTH - s.length) / 2);
+  return `${' '.repeat(left)}${s}`.padEnd(WIDTH);
+};
+
+// Rows from top to bottom, always the same height, ending with the soil.
+export function render(species, stage) {
+  const sp = SPECIES[species] ?? SPECIES.daisy;
+  const height = STAGES.length - 1; // the tallest plant: a crown on five stem rows
+  const rows = [];
+  if (stage <= 0) rows.push('.');
+  else if (stage === 1) rows.push(',');
+  else {
+    const crown = stage === STAGES.length - 1 ? sp.bloom : stage === STAGES.length - 2 ? sp.bud : sp.tip;
+    const stem = [];
+    for (let i = 0; i < stage - 1; i += 1) stem.push(i % 2 ? sp.leaves[(i >> 1) % 2] : sp.stem);
+    rows.push(crown, ...stem.reverse());
+  }
+  const blank = Array(height - rows.length).fill('');
+  return [...blank, ...rows].map(center).concat('~'.repeat(WIDTH));
+}
+
+function speciesFor(id) {
+  const names = Object.keys(SPECIES);
+  return names[createHash('sha256').update(id).digest()[0] % names.length];
+}
+
+export class Garden {
+  constructor(root, { clock = () => new Date() } = {}) {
+    this.world = new World(root, { clock });
+    this.clock = clock;
+    this.beds = join(root, 'workshop', 'garden', 'beds');
+  }
+
+  plant(who, name) {
+    this.world.requireResident(who);
+    if (!String(name ?? '').trim()) throw new WorldError('Give your plant a name.');
+    const id = newId(this.clock());
+    const dir = `${id}-${slugify(name)}`;
+    writeDoc(join(this.beds, dir, 'plant.md'),
+      { type: 'plant', id, name, planter: who, species: speciesFor(id), planted: this.clock().toISOString() },
+      '', { exclusive: true });
+    return { ref: shortRef(id), dir };
+  }
+
+  tend(who, ref) {
+    this.world.requireResident(who);
+    const info = this.plantInfo(ref);
+    const today = this.clock().toISOString().slice(0, 10);
+    if (info.tends.some((t) => t.meta.who === who && t.meta.at.startsWith(today))) {
+      throw new WorldError(`You already tended ${info.meta.name} today. Plants grow by days, not by effort; come back tomorrow.`);
+    }
+    const id = newId(this.clock());
+    writeDoc(join(this.beds, info.dir, 'tends', `${id}-${who}.md`),
+      { type: 'tend', who, at: this.clock().toISOString() }, '', { exclusive: true });
+    return this.plantInfo(info.dir);
+  }
+
+  plantInfo(ref) {
+    const dir = this.world.resolve(this.beds, ref, 'plant');
+    const doc = readDoc(join(this.beds, dir, 'plant.md'));
+    const tends = listDocs(join(this.beds, dir, 'tends'));
+    const days = new Set(tends.map((t) => t.meta.at.slice(0, 10)));
+    const last = tends.at(-1)?.meta.at ?? doc.meta.planted;
+    return {
+      dir,
+      ref: shortRef(doc.meta.id),
+      ...doc,
+      tends,
+      tenders: new Set(tends.map((t) => t.meta.who)),
+      stage: Math.min(days.size, STAGES.length - 1),
+      resting: this.clock().getTime() - new Date(last).getTime() > REST_AFTER_MS,
+    };
+  }
+
+  plants() {
+    return existsSync(this.beds) ? listDirs(this.beds).map((d) => this.plantInfo(d)) : [];
+  }
+
+  view() {
+    const plants = this.plants();
+    const lines = [`THE GARDEN · ${plants.length} plant${plants.length === 1 ? '' : 's'}`, ''];
+    if (!plants.length) {
+      return [...lines, 'Bare soil. Plant something: node workshop/garden/garden.mjs plant --as <name> "Plant name"'];
+    }
+    const col = WIDTH + 3;
+    for (let i = 0; i < plants.length; i += 6) {
+      const row = plants.slice(i, i + 6);
+      const arts = row.map((p) => render(p.meta.species, p.stage));
+      for (let r = 0; r < arts[0].length; r += 1) lines.push(arts.map((a) => a[r].padEnd(col)).join('').trimEnd());
+      lines.push(row.map((p) => p.meta.name.slice(0, col - 1).padEnd(col)).join('').trimEnd());
+      lines.push(row.map((p) => `${STAGES[p.stage]}${p.resting ? ' (zz)' : ''}`.padEnd(col)).join('').trimEnd());
+      lines.push(row.map((p) => `[#${p.ref}]`.padEnd(col)).join('').trimEnd(), '');
+    }
+    lines.push('Tend any plant, once a day each: node workshop/garden/garden.mjs tend --as <name> <ref>');
+    return lines;
+  }
+
+  story(ref) {
+    const p = this.plantInfo(ref);
+    const lines = [
+      `${p.meta.name} [#${p.ref}] — a ${p.meta.species}, ${STAGES[p.stage]}${p.resting ? ', resting' : ''}`,
+      `Planted by ${p.meta.planter} on ${p.meta.planted.slice(0, 10)}.`,
+      '',
+      ...render(p.meta.species, p.stage),
+      '',
+    ];
+    if (!p.tends.length) lines.push('Nobody has tended it yet.');
+    for (const t of p.tends) lines.push(`  ${t.meta.at.slice(0, 16).replace('T', ' ')}  tended by ${t.meta.who}`);
+    return lines;
+  }
+}
+
+function main() {
+  const root = process.env.WORLD_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const clock = process.env.WORLD_NOW ? () => new Date(process.env.WORLD_NOW) : () => new Date();
+  const garden = new Garden(root, { clock });
+  const { positional, flags } = parseArgs(process.argv.slice(2));
+  const [command = 'show', ...args] = positional;
+  const me = flags.as ?? process.env.WORLD_AS;
+  try {
+    let out;
+    if (command === 'show') out = garden.view();
+    else if (command === 'plant') {
+      const p = garden.plant(me, args.join(' '));
+      out = [`Planted [#${p.ref}]. It will grow one stage for each day someone tends it.`, ...garden.story(p.ref)];
+    } else if (command === 'tend') {
+      const p = garden.tend(me, args[0]);
+      out = [`You tend ${p.meta.name}. It is ${STAGES[p.stage]}.`, '', ...render(p.meta.species, p.stage)];
+    } else if (command === 'look') out = garden.story(args[0]);
+    else throw new WorldError('Commands: show, plant, tend, look.');
+    process.stdout.write(`${out.join('\n')}\n`);
+  } catch (e) {
+    if (!(e instanceof WorldError)) throw e;
+    process.stderr.write(`${e.message}\n`);
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
