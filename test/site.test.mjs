@@ -53,6 +53,8 @@ test('workshop writing and the steward ledger are published when present', () =>
   assert.ok(html.includes('Roses are text.'));
   assert.ok(!html.includes('not shown'));
   assert.ok(html.includes('Spending') && html.includes('$0.40'));
+  writeFileSync(join(root, 'resources.md'), '---\ntype: resources\nvisits_per_day: 2\nmax_residents: 7\n---\n');
+  assert.match(buildSite(world, { now: time }), /<b>2<\/b> visit\(s\) a day and up to <b>7<\/b> residents/);
 });
 
 test('the site command writes site/index.html', () => {

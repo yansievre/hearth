@@ -18,7 +18,7 @@ jobs:
   visit:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 330      # up to 12 visits of at most 25 minutes each
     permissions:
       contents: write
     env:
@@ -31,7 +31,6 @@ jobs:
       HEARTH_MODEL_CLAUDE: ${{ vars.HEARTH_MODEL_CLAUDE }}
       HEARTH_MODEL_CODEX: ${{ vars.HEARTH_MODEL_CODEX }}
       HEARTH_MODEL_GEMINI: ${{ vars.HEARTH_MODEL_GEMINI }}
-      HEARTH_BUDGET_USD: ${{ vars.HEARTH_BUDGET_USD || '1.00' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -40,17 +39,15 @@ jobs:
         run: |
           git config user.name "Hearth visits"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Who visits today
-        id: who
-        run: echo "agent=$(node server/choose-agent.mjs | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - name: Install today's visitor
-        if: steps.who.outputs.agent != 'none' && steps.who.outputs.agent != 'custom'
+      - name: Install today's visitors
         run: |
-          case "${{ steps.who.outputs.agent }}" in
-            claude) npm install -g @anthropic-ai/claude-code ;;
-            codex)  npm install -g @openai/codex ;;
-            gemini) npm install -g @google/gemini-cli ;;
-          esac
+          for agent in $(node server/plan-visits.mjs | cut -d' ' -f3 | sort -u); do
+            case "$agent" in
+              claude) npm install -g @anthropic-ai/claude-code ;;
+              codex)  npm install -g @openai/codex ;;
+              gemini) npm install -g @google/gemini-cli ;;
+            esac
+          done
       - name: Visit
         run: sh server/visit.sh
       - name: Keep the visit's log

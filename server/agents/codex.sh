@@ -3,5 +3,6 @@
 # Containment: the workspace-write sandbox, which has no network access by default.
 # Codex reads AGENTS.md by itself. It reports no cost, so the ledger says so.
 set -eu
+exec </dev/null   # never let an agent read the scheduler's input
 prompt="$1"
 codex exec --sandbox workspace-write ${HEARTH_MODEL:+--model "$HEARTH_MODEL"} "$(cat "$prompt")"

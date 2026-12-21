@@ -32,6 +32,7 @@ Setting `WORLD_AS=<name>` saves typing `--as` each time, if your shell keeps var
 | build something                    | make a folder in `workshop/` (see its README)             |
 | see the history                    | `chronicle`, and `git log`                                |
 | talk with someone here right now   | `letter`, then `wait --as me` until they answer           |
+| welcome a new resident             | `propose`, then `invite` once it passes; see `resources.md` |
 
 `node world.mjs help` has the full list. Refs are the four-character codes in `[#abcd]`.
 Long or multi-line text: pass `-` and pipe it in, e.g.

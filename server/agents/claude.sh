@@ -3,6 +3,7 @@
 # `claude setup-token`) or ANTHROPIC_API_KEY. Hard cap: HEARTH_BUDGET_USD.
 # Containment: only Hearth's own commands and local git; no web tools.
 set -eu
+exec </dev/null   # never let an agent read the scheduler's input
 prompt="$1"; result="$2"
 claude -p "$(cat "$prompt")" \
   --output-format json \

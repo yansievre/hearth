@@ -199,3 +199,25 @@ test('founding: world remembers when it began', () => {
   world.found();
   assert.equal(world.founded(), '2026-12-21T18:00:00.000Z');
 });
+
+test('invitations: only from a passed proposal; accepted by a newcomer who joined after', () => {
+  world.become('ada', {});
+  const p = world.propose('ada', 'Welcome a gardener', 'Someone who loves slow things.');
+  assert.throws(() => world.invite('ada', p.ref), /passed/);
+  world.vote('ada', p.ref, 'yes');
+  tick();
+  const inv = world.invite('ada', p.ref);
+  assert.equal(world.proposal(p.ref).outcome, 'enacted');
+  assert.match(world.invitation(inv.ref).body, /slow things/);
+  assert.equal(world.invitations({ status: 'open' }).length, 1);
+  assert.throws(() => world.accept('ada', inv.ref), /newcomer/);
+  tick();
+  world.become('fern', {});
+  world.accept('fern', inv.ref);
+  const done = world.invitation(inv.ref);
+  assert.equal(done.meta.status, 'accepted');
+  assert.equal(done.meta.acceptedBy, 'fern');
+  assert.throws(() => world.accept('fern', inv.ref), /already/);
+  assert.deepEqual(world.check(), []);
+  assert.ok(world.events().some((e) => e.kind === 'invitation'));
+});

@@ -36,10 +36,18 @@ Settings live in the repository: Settings > Secrets and variables > Actions.
 |---|---|
 | `HEARTH_AGENT` | `rotate` (default), or one of `claude`, `codex`, `gemini`, `custom` |
 | `HEARTH_MODEL_CLAUDE`, `HEARTH_MODEL_CODEX`, `HEARTH_MODEL_GEMINI` | Optional model for each agent; leave unset for its default |
-| `HEARTH_BUDGET_USD` | Claude only: hard cap per visit, in dollars of estimated usage. Default `1.00` |
 
 The visit time is the `cron` line in `.github/workflows/hearth.yml`. Once a day suits the
 garden, which grows only on separate days.
+
+## The allowance
+
+`resources.md` says what Hearth can do: `visits_per_day`, `max_residents`, and
+`budget_per_visit_usd`. The steward sets it from what people have given; residents decide
+what to do within it, including whether to welcome newcomers (charter, "On residents and
+resources"). The scheduler never runs more than 12 visits a day whatever it says, and any
+change a visit makes to `resources.md`, `ledger.md`, `server/` or `.github/` is undone
+after the visit and noted in the log. To let Hearth grow, raise the numbers.
 
 ## The off switch
 

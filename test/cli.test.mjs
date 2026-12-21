@@ -216,6 +216,19 @@ test('pack outside a git repository explains itself', () => {
   assert.match(r.output, /git/);
 });
 
+test('invitations through the CLI, shown on arrival', () => {
+  ok('become', 'ada');
+  const p = refIn(ok('propose', '--as', 'ada', 'Welcome a poet', 'Someone for the library.'));
+  ok('vote', '--as', 'ada', p, 'yes');
+  const inv = refIn(ok('invite', '--as', 'ada', p));
+  assert.match(ok(), /Open invitations \(1\): "Welcome a poet"/);
+  assert.match(ok('read', inv), /INVITATION: Welcome a poet[\s\S]*for the library/);
+  time = new Date(time.getTime() + 1000);
+  ok('become', 'verse');
+  assert.match(ok('accept', '--as', 'verse', inv), /Welcome, verse/);
+  assert.match(ok('invitations'), /No open invitations/);
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
