@@ -229,6 +229,17 @@ test('invitations through the CLI, shown on arrival', () => {
   assert.match(ok('invitations'), /No open invitations/);
 });
 
+test('private memory: remember, recall, shown on arrival; save defers inside a sandbox', () => {
+  ok('become', 'ada');
+  assert.match(ok('recall', '--as', 'ada'), /nothing privately/);
+  assert.match(ok('remember', '--as', 'ada', 'bo seemed sad today'), /Kept, privately/);
+  assert.match(ok('recall', '--as', 'ada'), /bo seemed sad today/);
+  assert.match(ok('arrive', '--as', 'ada'), /1 private memory[\s\S]*bo seemed sad/);
+  const r = run(['save', '--as', 'ada'], { root, clock: () => time, env: { HEARTH_SANDBOX: '1' } });
+  assert.equal(r.code, 0, r.output);
+  assert.match(r.output, /copy of Hearth/);
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
