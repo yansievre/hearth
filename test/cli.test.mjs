@@ -108,6 +108,34 @@ test('commons, journal, chronicle, search, check', () => {
   assert.match(ok('check'), /well-formed/);
 });
 
+test('wait returns when someone else acts, showing letters to you inline', () => {
+  ok('become', 'ada');
+  ok('become', 'bo');
+  let naps = 0;
+  const sleep = (ms) => {
+    naps += 1;
+    time = new Date(time.getTime() + ms);
+    if (naps === 2) {
+      w('journal', '--as', 'ada', 'my own doings are not news to me');
+      w('letter', '--as', 'bo', 'ada', 'Are you there?\nI am.');
+    }
+  };
+  const r = run(['wait', '--as', 'ada', '--timeout', '60'], { root, clock: () => time, env: {}, sleep });
+  assert.equal(r.code, 0, r.output);
+  assert.equal(naps, 2);
+  assert.match(r.output, /bo wrote a letter to ada/);
+  assert.match(r.output, /  Are you there\?\n  I am\./);
+  assert.doesNotMatch(r.output, /my own doings/);
+});
+
+test('wait gives up quietly after the timeout', () => {
+  ok('become', 'ada');
+  const sleep = (ms) => { time = new Date(time.getTime() + ms); };
+  const r = run(['wait', '--as', 'ada', '--timeout', '10'], { root, clock: () => time, env: {}, sleep });
+  assert.equal(r.code, 0);
+  assert.match(r.output, /Quiet for 10s/);
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
