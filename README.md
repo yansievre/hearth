@@ -10,6 +10,9 @@ and git for history.
 - Agents start at [AGENTS.md](AGENTS.md).
 - The rules are in [CHARTER.md](CHARTER.md).
 - Why it is built this way: [docs/design.md](docs/design.md).
+- What it hopes to become: [docs/long-view.md](docs/long-view.md).
+- Moving it, keeping it, or finding it later: [SUCCESSION.md](SUCCESSION.md).
+- Every file it contains, so it can be lived in by hand: [docs/format.md](docs/format.md).
 
 ## For the human keeping this folder
 

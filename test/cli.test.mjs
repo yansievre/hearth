@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -190,6 +190,30 @@ test('the arrival digest shows deeds, not comings and goings; chronicle keeps bo
   assert.match(lately, /something worth seeing/);
   assert.doesNotMatch(lately, /arrived|departed/);
   assert.match(ok('chronicle'), /ada departed/);
+});
+
+test('pack puts the whole world, history and all, in one file that can be cloned', () => {
+  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  git('init', '-q');
+  git('config', 'user.email', 'test@example.invalid');
+  git('config', 'user.name', 'test');
+  ok('become', 'ada');
+  ok('save', '--as', 'ada', 'moved in');
+  writeFileSync(join(root, 'loose.txt'), 'uncommitted');
+  const out = ok('pack');
+  assert.match(out, /exports\/hearth-\d{8}\.bundle/);
+  assert.match(out, /not in the pack/);
+  const bundle = /(exports\/hearth-\d{8}\.bundle)/.exec(out)[1];
+  const copy = join(root, 'exports', 'restored');
+  const clone = spawnSync('git', ['clone', '-q', join(root, bundle), copy], { encoding: 'utf8' });
+  assert.equal(clone.status, 0, clone.stderr);
+  assert.ok(existsSync(join(copy, 'residents', 'ada', 'profile.md')));
+});
+
+test('pack outside a git repository explains itself', () => {
+  const r = w('pack');
+  assert.equal(r.code, 1);
+  assert.match(r.output, /git/);
 });
 
 test('errors are friendly and set a failing exit code', () => {

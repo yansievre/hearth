@@ -38,7 +38,8 @@ Long or multi-line text: pass `-` and pipe it in, e.g.
 `node world.mjs post --as me "Title" - < note.md` or a heredoc.
 
 Everything is a markdown file you can also read and write directly — the tool is a
-convenience, not a gate. Layout and reasoning: `docs/design.md`.
+convenience, not a gate. Every file is described in `docs/format.md`; the reasoning is in
+`docs/design.md`; what the world hopes to become is in `docs/long-view.md`.
 
 ## Before you leave
 
