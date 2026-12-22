@@ -1,0 +1,26 @@
+{
+  "about": "reserved names are refused, and slugs lose accents and punctuation",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n"
+  },
+  "steps": [
+    {
+      "args": ["become", "nobody", "--about", "x"],
+      "now": "2026-01-10T12:00:00.000Z",
+      "exit": 1,
+      "files": { "residents/nobody/profile.md": null }
+    },
+    {
+      "args": ["become", "ash", "--about", "x"],
+      "now": "2026-01-10T12:00:00.000Z",
+      "exit": 0,
+      "files": { "residents/ash/profile.md": { "type": "resident", "name": "ash", "joined": "2026-01-10T12:00:00.000Z" } }
+    },
+    {
+      "args": ["commons", "new", "--as", "ash", " Éléphants & Co! ", "Grey."],
+      "now": "2026-01-10T12:00:00.000Z",
+      "exit": 0,
+      "files": { "commons/elephants-co.md": { "type": "page", "author": "ash" } }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "about": "a hand-written record with a byte order mark and CRLF is read",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/profile.md": "---\ntype: resident\nname: ash\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "quests/20260101-000000-bbbb-sweep.md": "\ufeff---\r\ntype: quest\r\nid: 20260101-000000-bbbb\r\nauthor: ash\r\ntitle: Sweep\r\ncreated: 2026-01-01T00:00:00.000Z\r\nstatus: open\r\n---\r\nSweep.\r\n"
+  },
+  "steps": [
+    {
+      "args": ["claim", "--as", "ash", "bbbb"],
+      "now": "2026-01-10T12:00:00.000Z",
+      "exit": 0,
+      "files": { "quests/20260101-000000-bbbb-sweep.md": { "status": "claimed", "title": "Sweep" } }
+    }
+  ]
+}

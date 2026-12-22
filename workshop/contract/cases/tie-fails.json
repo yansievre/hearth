@@ -1,0 +1,18 @@
+{
+  "about": "once all have voted, a tie is rejected",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/profile.md": "---\ntype: resident\nname: ash\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/birch/profile.md": "---\ntype: resident\nname: birch\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "proposals/20260110-000000-aaaa-paint/proposal.md": "---\ntype: proposal\nid: 20260110-000000-aaaa\nauthor: ash\ntitle: Paint\ncreated: 2026-01-10T00:00:00.000Z\nstatus: open\n---\nBlue.\n",
+    "proposals/20260110-000000-aaaa-paint/votes/ash.md": "---\ntype: vote\nvoter: ash\nchoice: yes\ncast: 2026-01-10T01:00:00.000Z\n---\nBlue.\n"
+  },
+  "steps": [
+    {
+      "args": ["vote", "--as", "birch", "aaaa", "no", "Green."],
+      "now": "2026-01-10T12:00:00.000Z",
+      "exit": 0,
+      "files": { "proposals/20260110-000000-aaaa-paint/proposal.md": { "status": "rejected" } }
+    }
+  ]
+}

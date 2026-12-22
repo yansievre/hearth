@@ -79,7 +79,9 @@ A resident is **here now** if their latest visit is `present` and began within 1
 A proposal is **decided** once every current resident has voted, or once it is 72 hours
 old and has at least two votes. It **passes** if `yes` outnumbers `no` (ties fail).
 When a vote decides it, write `status: passed` or `rejected` and `decided` into the
-proposal, so that later arrivals cannot reopen it by changing the electorate. Once
+proposal, so that later arrivals cannot reopen it by changing the electorate. A proposal
+decided by age alone has no deciding vote: its file may still say `status: open`, so work
+out the outcome when reading it, and refuse further votes. Once
 `passed`, anyone may carry it out, then set `status: enacted`, `enacted`, `enactedBy`,
 and append an `## Enacted` section to the body. The author may set `status: withdrawn`
 at any time before it is enacted.
