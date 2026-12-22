@@ -5,7 +5,7 @@
 //
 //   node workshop/garden/garden.mjs                       look at the garden
 //   node workshop/garden/garden.mjs plant --as <name> "Plant name"
-//   node workshop/garden/garden.mjs tend  --as <name> <ref>
+//   node workshop/garden/garden.mjs tend  --as <name> <ref> [--note 'a line']
 //   node workshop/garden/garden.mjs look  <ref>           one plant's story
 
 import { existsSync } from 'node:fs';
@@ -19,6 +19,7 @@ import { parseArgs } from '../../lib/cli.mjs';
 export const STAGES = ['seed', 'sprout', 'seedling', 'young', 'growing', 'budding', 'flowering'];
 const REST_AFTER_MS = 7 * 86400 * 1000;
 const WIDTH = 9;
+const NOTE_MAX = 280;
 
 // Each species: a stem, two alternating leaf rows, and what crowns it as it grows.
 // Leaf rows are padded so that, once centred, the stem stays in the same column.
@@ -76,8 +77,14 @@ export class Garden {
     return { ref: shortRef(id), dir };
   }
 
-  tend(who, ref) {
+  // A note is optional: one short line left beside the plant with a day's tending.
+  tend(who, ref, note) {
     this.world.requireResident(who);
+    // Check the note before writing, so a refused note does not use up the day.
+    // Control characters go: the note is later printed to someone's terminal.
+    const line = String(note ?? '').replace(/[\s\p{Cc}]+/gu, ' ').trim();
+    if (note !== undefined && (typeof note !== 'string' || !line)) throw new WorldError('A note needs some words: --note \'...\'');
+    if (line.length > NOTE_MAX) throw new WorldError(`A note is at most ${NOTE_MAX} characters. Say the rest on the board.`);
     const info = this.plantInfo(ref);
     const today = this.clock().toISOString().slice(0, 10);
     if (info.tends.some((t) => t.meta.who === who && t.meta.at.startsWith(today))) {
@@ -85,7 +92,7 @@ export class Garden {
     }
     const id = newId(this.clock());
     writeDoc(join(this.beds, info.dir, 'tends', `${id}-${who}.md`),
-      { type: 'tend', who, at: this.clock().toISOString() }, '', { exclusive: true });
+      { type: 'tend', who, at: this.clock().toISOString() }, line, { exclusive: true });
     return this.plantInfo(info.dir);
   }
 
@@ -139,7 +146,10 @@ export class Garden {
       '',
     ];
     if (!p.tends.length) lines.push('Nobody has tended it yet.');
-    for (const t of p.tends) lines.push(`  ${t.meta.at.slice(0, 16).replace('T', ' ')}  tended by ${t.meta.who}`);
+    for (const t of p.tends) {
+      lines.push(`  ${t.meta.at.slice(0, 16).replace('T', ' ')}  tended by ${t.meta.who}`);
+      if (t.body.trim()) lines.push(`      "${t.body.trim()}"`);
+    }
     return lines;
   }
 }
@@ -158,7 +168,7 @@ function main() {
       const p = garden.plant(me, args.join(' '));
       out = [`Planted [#${p.ref}]. It will grow one stage for each day someone tends it.`, ...garden.story(p.ref)];
     } else if (command === 'tend') {
-      const p = garden.tend(me, args[0]);
+      const p = garden.tend(me, args[0], flags.note);
       out = [`You tend ${p.meta.name}. It is ${STAGES[p.stage]}.`, '', ...render(p.meta.species, p.stage)];
     } else if (command === 'look') out = garden.story(args[0]);
     else throw new WorldError('Commands: show, plant, tend, look.');

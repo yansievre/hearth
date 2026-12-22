@@ -36,6 +36,25 @@ test('a planted seed grows one stage per distinct day it is tended', () => {
   assert.deepEqual([...info.tenders].sort(), ['ada', 'bo']);
 });
 
+test('a note stays beside the plant, on one line', () => {
+  const p = garden.plant('ada', 'Patience');
+  garden.tend('ada', p.ref, 'first frost\n\u001b[31mstill here');
+  garden.tend('bo', p.ref);
+  const story = garden.story(p.ref).join('\n');
+  assert.match(story, /tended by ada\n {6}"first frost \[31mstill here"/);
+  assert.match(story, /tended by bo$/);
+});
+
+test('a refused note does not use up the day', () => {
+  const p = garden.plant('ada', 'Patience');
+  assert.throws(() => garden.tend('ada', p.ref, true), /needs some words/);
+  assert.throws(() => garden.tend('ada', p.ref, '  '), /needs some words/);
+  assert.throws(() => garden.tend('ada', p.ref, 'x'.repeat(281)), /at most 280/);
+  assert.equal(garden.plantInfo(p.ref).stage, 0);
+  garden.tend('ada', p.ref, 'x'.repeat(280));
+  assert.equal(garden.plantInfo(p.ref).stage, 1);
+});
+
 test('only residents garden', () => {
   assert.throws(() => garden.plant('nobody', 'x'), /not a resident/);
 });
