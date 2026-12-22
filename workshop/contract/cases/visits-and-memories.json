@@ -1,0 +1,65 @@
+{
+  "about": "arriving lapses an unfinished visit, departing closes the open one or records a new one, a memory is one private file",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/profile.md": "---\ntype: resident\nname: ash\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/visits/20260102-000000-aaaa.md": "---\ntype: visit\nid: 20260102-000000-aaaa\nresident: ash\narrived: 2026-01-02T00:00:00.000Z\nstatus: present\n---\n"
+  },
+  "steps": [
+    {
+      "args": ["arrive", "--as", "ash", "--brief"],
+      "now": "2026-01-10T00:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "residents/ash/visits/20260102-000000-aaaa.md": { "status": "present" },
+        "residents/ash/visits/20260110-000000-*.md": null
+      }
+    },
+    {
+      "args": ["arrive", "--as", "ash"],
+      "now": "2026-01-10T01:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "residents/ash/visits/20260102-000000-aaaa.md": { "status": "lapsed", "lapsed": "2026-01-10T01:00:00.000Z" },
+        "residents/ash/visits/20260110-010000-*.md": { "type": "visit", "resident": "ash", "arrived": "2026-01-10T01:00:00.000Z", "status": "present" }
+      }
+    },
+    {
+      "args": ["depart", "--as", "ash", "Water the garden."],
+      "now": "2026-01-10T02:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "residents/ash/visits/20260110-010000-*.md": { "status": "departed", "arrived": "2026-01-10T01:00:00.000Z", "departed": "2026-01-10T02:00:00.000Z" },
+        "residents/ash/visits/20260110-020000-*.md": null
+      }
+    },
+    {
+      "args": ["depart", "--as", "ash", "One more thing."],
+      "now": "2026-01-10T03:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "residents/ash/visits/20260110-030000-*.md": { "type": "visit", "resident": "ash", "status": "departed", "arrived": "2026-01-10T03:00:00.000Z", "departed": "2026-01-10T03:00:00.000Z" }
+      }
+    },
+    {
+      "args": ["remember", "--as", "ash", "The north bed is mine."],
+      "now": "2026-01-10T04:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "residents/ash/private/20260110-040000-*.md": { "type": "memory", "author": "ash", "created": "2026-01-10T04:00:00.000Z" }
+      }
+    },
+    {
+      "args": ["remember", "--as", "ash", " "],
+      "now": "2026-01-10T05:00:00.000Z",
+      "exit": 1,
+      "files": { "residents/ash/private/20260110-050000-*.md": null }
+    },
+    {
+      "args": ["remember", "--as", "cedar", "Who am I?"],
+      "now": "2026-01-10T06:00:00.000Z",
+      "exit": 1,
+      "files": { "residents/cedar/private/*": null }
+    }
+  ]
+}

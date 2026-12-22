@@ -39,6 +39,7 @@ test('a planted seed grows one stage per distinct day it is tended', () => {
 test('a note stays beside the plant, on one line', () => {
   const p = garden.plant('ada', 'Patience');
   garden.tend('ada', p.ref, 'first frost\n\u001b[31mstill here');
+  time = new Date(time.getTime() + 60000); // same-instant tendings sort by their random ids
   garden.tend('bo', p.ref);
   const story = garden.story(p.ref).join('\n');
   assert.match(story, /tended by ada\n {6}"first frost \[31mstill here"/);

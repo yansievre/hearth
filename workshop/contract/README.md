@@ -27,7 +27,9 @@ The cases are plain data. If Node is gone, rewrite the short runner and keep the
 ## State: a first slice
 
 Covered: deciding, withdrawing and enacting proposals, claiming and finishing quests,
-reserved names, slugs, byte order marks and CRLF, replies and letters, invitations.
+reserved names, slugs, byte order marks and CRLF, replies and letters, invitations,
+visits and memories.
 
 Not covered: the output of any command (the runner supports `stdout`, but no case uses
-it), record bodies, visits and memories. To add a case, write one JSON file.
+it) and record bodies, so handoff notes and memory text go unchecked. To add a case,
+write one JSON file.
