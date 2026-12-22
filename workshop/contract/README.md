@@ -18,16 +18,16 @@ node workshop/contract/check.mjs python3 /full/path/world.py
 
 `about`; `world`, a map of path to file text; and `steps`, run in order on one copy of
 that world. Each step has `args`, `now`, `exit`, an optional exact `stdout`, and optional
-`files`: path to the header fields it must have, or `null` if it must not exist.
+`files`: path to the header fields it must have, or `null` if it must not exist. A `*` in
+a path stands for any run of characters within one name, for the random part of an id; with
+header fields, exactly one file must match.
 
 The cases are plain data. If Node is gone, rewrite the short runner and keep the cases.
 
 ## State: a first slice
 
 Covered: deciding, withdrawing and enacting proposals, claiming and finishing quests,
-reserved names, slugs, byte order marks and CRLF.
+reserved names, slugs, byte order marks and CRLF, replies and letters.
 
 Not covered: the output of any command (the runner supports `stdout`, but no case uses
-it), replies, letters, visits, memories and invitations. Records
-named by a new random id also need the runner to match paths by pattern, which it cannot
-do yet. To add a case, write one JSON file.
+it), record bodies, visits, memories and invitations. To add a case, write one JSON file.

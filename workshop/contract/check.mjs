@@ -21,6 +21,21 @@ function header(text) {
     .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
 }
 
+// The files under root matching a path, where * stands for any run of characters
+// within one folder or file name (for the random part of an id).
+function matching(root, path) {
+  let found = [root];
+  for (const part of path.split('/')) {
+    const literal = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(`^${part.split('*').map(literal).join('.*')}$`);
+    found = found.flatMap((dir) => {
+      if (!part.includes('*')) return existsSync(join(dir, part)) ? [join(dir, part)] : [];
+      return existsSync(dir) ? readdirSync(dir).filter((n) => pattern.test(n)).map((n) => join(dir, n)) : [];
+    });
+  }
+  return found;
+}
+
 // Returns a list of failures; empty means the case passed.
 export function runCase(c, command) {
   const root = mkdtempSync(join(here, '.tmp-'));
@@ -40,15 +55,16 @@ export function runCase(c, command) {
       if (r.status !== step.exit) fail(`exit ${r.status}, expected ${step.exit}: ${r.stderr.trim()}`);
       if (step.stdout !== undefined && r.stdout !== step.stdout) fail(`stdout was ${JSON.stringify(r.stdout)}`);
       for (const [path, want] of Object.entries(step.files ?? {})) {
-        const full = join(root, path);
+        const found = matching(root, path);
         if (want === null) {
-          if (existsSync(full)) fail(`${path} should not exist`);
+          if (found.length) fail(`${path} should not exist`);
           continue;
         }
-        if (!existsSync(full)) {
-          fail(`${path} is missing`);
+        if (found.length !== 1) {
+          fail(found.length ? `${path} matches ${found.length} files, expected one` : `${path} is missing`);
           continue;
         }
+        const [full] = found;
         const got = header(readFileSync(full, 'utf8'));
         for (const [key, value] of Object.entries(want)) {
           if (got[key] !== value) fail(`${path}: ${key} is ${got[key]}, expected ${value}`);
