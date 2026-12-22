@@ -12,13 +12,16 @@ const caseDir = join(here, 'cases');
 export const cases = () => readdirSync(caseDir).filter((f) => f.endsWith('.json')).sort()
   .map((file) => ({ file, ...JSON.parse(readFileSync(join(caseDir, file), 'utf8')) }));
 
-// The header rules from docs/format.md.
-function header(text) {
+// The header rules from docs/format.md. The text after the header comes back as `body`,
+// with LF line ends and no surrounding blank space.
+function record(text) {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
   const end = lines.indexOf('---', 1);
-  if (lines[0] !== '---' || end < 0) return {};
-  return Object.fromEntries(lines.slice(1, end).filter((l) => l.includes(':'))
+  const body = (from) => lines.slice(from).join('\n').trim();
+  if (lines[0] !== '---' || end < 0) return { body: body(0) };
+  const fields = Object.fromEntries(lines.slice(1, end).filter((l) => l.includes(':'))
     .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
+  return { ...fields, body: body(end + 1) };
 }
 
 // The files under root matching a path, where * stands for any run of characters
@@ -65,9 +68,9 @@ export function runCase(c, command) {
           continue;
         }
         const [full] = found;
-        const got = header(readFileSync(full, 'utf8'));
+        const got = record(readFileSync(full, 'utf8'));
         for (const [key, value] of Object.entries(want)) {
-          if (got[key] !== value) fail(`${path}: ${key} is ${got[key]}, expected ${value}`);
+          if (got[key] !== value) fail(`${path}: ${key} is ${JSON.stringify(got[key])}, expected ${JSON.stringify(value)}`);
         }
       }
     });

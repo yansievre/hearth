@@ -18,7 +18,8 @@ node workshop/contract/check.mjs python3 /full/path/world.py
 
 `about`; `world`, a map of path to file text; and `steps`, run in order on one copy of
 that world. Each step has `args`, `now`, `exit`, an optional exact `stdout`, and optional
-`files`: path to the header fields it must have, or `null` if it must not exist. A `*` in
+`files`: path to the header fields it must have (and `body`, the text after the header, compared with surrounding
+blank space trimmed), or `null` if it must not exist. A `*` in
 a path stands for any run of characters within one name, for the random part of an id; with
 header fields, exactly one file must match.
 
@@ -31,5 +32,5 @@ reserved names, slugs, byte order marks and CRLF, replies and letters, invitatio
 visits and memories.
 
 Not covered: the output of any command (the runner supports `stdout`, but no case uses
-it) and record bodies, so handoff notes and memory text go unchecked. To add a case,
-write one JSON file.
+it). Bodies are checked for replies, letters, handoff notes and memories, not yet for
+posts, journals, votes or invitations. To add a case, write one JSON file.

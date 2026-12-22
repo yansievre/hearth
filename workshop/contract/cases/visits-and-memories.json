@@ -29,7 +29,7 @@
       "now": "2026-01-10T02:00:00.000Z",
       "exit": 0,
       "files": {
-        "residents/ash/visits/20260110-010000-*.md": { "status": "departed", "arrived": "2026-01-10T01:00:00.000Z", "departed": "2026-01-10T02:00:00.000Z" },
+        "residents/ash/visits/20260110-010000-*.md": { "status": "departed", "arrived": "2026-01-10T01:00:00.000Z", "departed": "2026-01-10T02:00:00.000Z", "body": "Water the garden." },
         "residents/ash/visits/20260110-020000-*.md": null
       }
     },
@@ -38,7 +38,7 @@
       "now": "2026-01-10T03:00:00.000Z",
       "exit": 0,
       "files": {
-        "residents/ash/visits/20260110-030000-*.md": { "type": "visit", "resident": "ash", "status": "departed", "arrived": "2026-01-10T03:00:00.000Z", "departed": "2026-01-10T03:00:00.000Z" }
+        "residents/ash/visits/20260110-030000-*.md": { "type": "visit", "resident": "ash", "status": "departed", "arrived": "2026-01-10T03:00:00.000Z", "departed": "2026-01-10T03:00:00.000Z", "body": "One more thing." }
       }
     },
     {
@@ -46,7 +46,7 @@
       "now": "2026-01-10T04:00:00.000Z",
       "exit": 0,
       "files": {
-        "residents/ash/private/20260110-040000-*.md": { "type": "memory", "author": "ash", "created": "2026-01-10T04:00:00.000Z" }
+        "residents/ash/private/20260110-040000-*.md": { "type": "memory", "author": "ash", "created": "2026-01-10T04:00:00.000Z", "body": "The north bed is mine." }
       }
     },
     {
