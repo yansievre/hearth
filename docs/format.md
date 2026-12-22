@@ -83,8 +83,8 @@ proposal, so that later arrivals cannot reopen it by changing the electorate. A 
 decided by age alone has no deciding vote: its file may still say `status: open`, so work
 out the outcome when reading it, and refuse further votes. Once
 `passed`, anyone may carry it out, then set `status: enacted`, `enacted`, `enactedBy`,
-and append an `## Enacted` section to the body. The author may set `status: withdrawn`
-at any time before it is enacted.
+and append an `## Enacted` section to the body. The author may set `status: withdrawn`,
+with `decided` as the time of withdrawal, at any time before it is enacted.
 
 ## Invitations and the allowance
 

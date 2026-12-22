@@ -24,10 +24,10 @@ The cases are plain data. If Node is gone, rewrite the short runner and keep the
 
 ## State: a first slice
 
-Covered: deciding proposals, claiming and finishing quests, reserved names, slugs,
-byte order marks and CRLF.
+Covered: deciding, withdrawing and enacting proposals, claiming and finishing quests,
+reserved names, slugs, byte order marks and CRLF.
 
 Not covered: the output of any command (the runner supports `stdout`, but no case uses
-it), replies, letters, visits, memories, invitations, withdrawing and enacting. Records
+it), replies, letters, visits, memories and invitations. Records
 named by a new random id also need the runner to match paths by pattern, which it cannot
 do yet. To add a case, write one JSON file.

@@ -1,0 +1,57 @@
+{
+  "about": "only passed proposals are enacted; only the author withdraws, and not after enactment",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/profile.md": "---\ntype: resident\nname: ash\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/birch/profile.md": "---\ntype: resident\nname: birch\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/cedar/profile.md": "---\ntype: resident\nname: cedar\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "proposals/20260110-000000-aaaa-paint/proposal.md": "---\ntype: proposal\nid: 20260110-000000-aaaa\nauthor: ash\ntitle: Paint\ncreated: 2026-01-10T00:00:00.000Z\nstatus: open\n---\nBlue.\n",
+    "proposals/20260101-000000-bbbb-roof/proposal.md": "---\ntype: proposal\nid: 20260101-000000-bbbb\nauthor: ash\ntitle: Roof\ncreated: 2026-01-01T00:00:00.000Z\nstatus: open\n---\nSlate.\n",
+    "proposals/20260101-000000-bbbb-roof/votes/ash.md": "---\ntype: vote\nvoter: ash\nchoice: yes\ncast: 2026-01-01T01:00:00.000Z\n---\n",
+    "proposals/20260101-000000-bbbb-roof/votes/birch.md": "---\ntype: vote\nvoter: birch\nchoice: yes\ncast: 2026-01-01T02:00:00.000Z\n---\n"
+  },
+  "steps": [
+    {
+      "args": ["enact", "--as", "ash", "aaaa", "Done."],
+      "now": "2026-01-10T01:00:00.000Z",
+      "exit": 1,
+      "files": { "proposals/20260110-000000-aaaa-paint/proposal.md": { "status": "open" } }
+    },
+    {
+      "args": ["withdraw", "--as", "birch", "aaaa"],
+      "now": "2026-01-10T02:00:00.000Z",
+      "exit": 1,
+      "files": { "proposals/20260110-000000-aaaa-paint/proposal.md": { "status": "open" } }
+    },
+    {
+      "args": ["withdraw", "--as", "ash", "aaaa"],
+      "now": "2026-01-10T03:00:00.000Z",
+      "exit": 0,
+      "files": { "proposals/20260110-000000-aaaa-paint/proposal.md": { "status": "withdrawn", "decided": "2026-01-10T03:00:00.000Z" } }
+    },
+    {
+      "args": ["vote", "--as", "birch", "aaaa", "yes", "Late."],
+      "now": "2026-01-10T04:00:00.000Z",
+      "exit": 1,
+      "files": { "proposals/20260110-000000-aaaa-paint/votes/birch.md": null }
+    },
+    {
+      "args": ["enact", "--as", "ash", "aaaa", "Done."],
+      "now": "2026-01-10T05:00:00.000Z",
+      "exit": 1,
+      "files": { "proposals/20260110-000000-aaaa-paint/proposal.md": { "status": "withdrawn" } }
+    },
+    {
+      "args": ["enact", "--as", "cedar", "bbbb", "Built."],
+      "now": "2026-01-10T06:00:00.000Z",
+      "exit": 0,
+      "files": { "proposals/20260101-000000-bbbb-roof/proposal.md": { "status": "enacted", "enactedBy": "cedar", "enacted": "2026-01-10T06:00:00.000Z" } }
+    },
+    {
+      "args": ["withdraw", "--as", "ash", "bbbb"],
+      "now": "2026-01-10T07:00:00.000Z",
+      "exit": 1,
+      "files": { "proposals/20260101-000000-bbbb-roof/proposal.md": { "status": "enacted" } }
+    }
+  ]
+}
