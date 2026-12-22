@@ -1,6 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moonPhase, weatherFor, view } from './window.mjs';
+import { moonPhase, weatherFor, season, view } from './window.mjs';
+
+test('the sun keeps the seasons: short low days in December, long high ones in June', () => {
+  const dec = season(new Date(2026, 11, 21));
+  const jun = season(new Date(2027, 5, 21));
+  assert.ok(Math.abs(dec.set - dec.rise - 8) < 0.1);
+  assert.ok(Math.abs(jun.set - jun.rise - 16) < 0.1);
+  // No weather draws an O, so the sky row holding one is the sun's.
+  const sunRow = (date) => view(date).slice(1, 8).findIndex((l) => l.includes('O'));
+  assert.ok(sunRow(new Date(2027, 5, 21, 12)) < sunRow(new Date(2026, 11, 21, 12)));
+  assert.match(view(new Date(2026, 11, 21, 17)).at(-1), /Night/);
+  assert.match(view(new Date(2027, 5, 21, 19)).at(-1), /Daylight/);
+});
 
 test('moon phase matches known new and full moons', () => {
   assert.equal(moonPhase(new Date('2000-01-06T18:14:00Z')).name, 'new moon');

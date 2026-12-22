@@ -50,16 +50,27 @@ export function weatherFor(date) {
   return 'clear';
 }
 
-// Position along a low arc across the window, t from 0 (rising) to 1 (setting).
-function arc(t) {
-  return { x: Math.round(t * (W - 1)), y: Math.round((1 - Math.sin(Math.PI * t)) * (H - 2)) };
+// The sun's year, for a northern window: 8 hours up at the December solstice, 16 in June.
+// `summer` runs from 0 at midwinter to 1 at midsummer.
+export function season(date) {
+  const solstice = Date.UTC(date.getFullYear(), 11, 21);
+  const today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const summer = (1 - Math.cos((2 * Math.PI * (today - solstice)) / (365.25 * 86400000))) / 2;
+  return { summer, rise: 8 - 4 * summer, set: 16 + 4 * summer };
+}
+
+// Position along an arc across the window, t from 0 (rising) to 1 (setting).
+// `height` is how far up the sky it climbs, from 0 to 1.
+function arc(t, height = 1) {
+  return { x: Math.round(t * (W - 1)), y: Math.round((1 - height * Math.sin(Math.PI * t)) * (H - 2)) };
 }
 
 export function view(date, { garden = [] } = {}) {
   const sky = Array.from({ length: H }, () => Array(W).fill(' '));
   const put = (x, y, s) => { for (let i = 0; i < s.length; i += 1) if (sky[y]?.[x + i] !== undefined) sky[y][x + i] = s[i]; };
   const hour = date.getHours() + date.getMinutes() / 60;
-  const day = hour >= 7 && hour < 18;
+  const { summer, rise, set } = season(date);
+  const day = hour >= rise && hour < set;
   const weather = weatherFor(date);
   const moon = moonPhase(date);
   const r = rng(`sky ${dayKey(date)}`);
@@ -75,8 +86,8 @@ export function view(date, { garden = [] } = {}) {
   }
   if (weather === 'fog') for (let x = 0; x < W; x += 1) { if (r() < 0.6) sky[H - 1][x] = '='; if (r() < 0.3) sky[H - 2][x] = '-'; }
   // The sun or moon is drawn last, so it shows through whatever weather there is.
-  if (day) { const p = arc((hour - 7) / 11); put(p.x, p.y, 'O'); } else {
-    const t = ((hour - 18 + 24) % 24) / 13; // 18:00 to 07:00
+  if (day) { const p = arc((hour - rise) / (set - rise), 0.4 + 0.6 * summer); put(p.x, p.y, 'O'); } else {
+    const t = ((hour - set + 24) % 24) / (24 - (set - rise)); // sunset to sunrise
     const p = arc(Math.min(t, 1));
     put(p.x, p.y, moon.glyph);
   }
