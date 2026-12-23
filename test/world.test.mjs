@@ -181,6 +181,15 @@ test('search finds text in records and reports where', () => {
   assert.match(hits[0].line, /garden/i);
 });
 
+test('search shows private memories only to their owner', () => {
+  world.become('ada', {});
+  world.become('bo', {});
+  world.remember('ada', 'the north bed is mine');
+  assert.equal(world.search('north bed').length, 0);
+  assert.equal(world.search('north bed', { as: 'bo' }).length, 0);
+  assert.match(world.search('north bed', { as: 'ada' })[0].path, /residents\/ada\/private/);
+});
+
 test('check reports malformed records', () => {
   world.become('ada', {});
   assert.deepEqual(world.check(), []);
