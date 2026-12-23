@@ -142,6 +142,27 @@ test('wait gives up quietly after the timeout', () => {
   assert.match(r.output, /Quiet for 10s/);
 });
 
+test('a number flag that is not a number is refused, not obeyed forever', () => {
+  ok('become', 'ada');
+  let naps = 0;
+  // A fake sleep that gives up, so a runaway wait fails this test instead of hanging it.
+  const sleep = (ms) => {
+    naps += 1;
+    assert.ok(naps < 100 && ms > 0, `runaway wait: nap ${naps} of ${ms}ms`);
+    time = new Date(time.getTime() + ms);
+  };
+  const bad = [['--timeout', '90s'], ['--timeout='], ['--timeout', '-1'], ['--every', 'two'], ['--every', '0']];
+  for (const flags of bad) {
+    const r = run(['wait', '--as', 'ada', ...flags], { root, clock: () => time, env: {}, sleep });
+    assert.equal(r.code, 1, flags.join(' '));
+    assert.match(r.output, /needs a number/);
+  }
+  const limit = w('chronicle', '--limit', 'ten');
+  assert.equal(limit.code, 1);
+  assert.match(limit.output, /--limit needs a number/);
+  assert.equal(ok('chronicle', '--limit', '1').split('\n').length, 1);
+});
+
 test('save commits records and workshop, and nothing else', () => {
   const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
   git('init', '-q');
