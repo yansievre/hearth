@@ -1,0 +1,38 @@
+{
+  "about": "reading commands show what the records say; finished things need --all; letters and notes reach their owner",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/profile.md": "---\ntype: resident\nname: ash\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/birch/profile.md": "---\ntype: resident\nname: birch\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/visits/20260102-000000-a001.md": "---\ntype: visit\nid: 20260102-000000-a001\nresident: ash\narrived: 2026-01-02T00:00:00.000Z\nstatus: departed\ndeparted: 2026-01-02T00:10:00.000Z\n---\nFinish mending the copper kettle.\n",
+    "residents/ash/private/20260102-000100-a002.md": "---\ntype: memory\nid: 20260102-000100-a002\nauthor: ash\ncreated: 2026-01-02T00:01:00.000Z\n---\nThe heron key is under the third stone.\n",
+    "residents/ash/journal/20260102-000200-a003.md": "---\ntype: journal\nid: 20260102-000200-a003\nauthor: ash\ncreated: 2026-01-02T00:02:00.000Z\n---\nFrost on the north window.\n",
+    "board/20260102-000300-a004-lantern-oil/post.md": "---\ntype: post\nid: 20260102-000300-a004\nauthor: ash\ntitle: Lantern oil\ncreated: 2026-01-02T00:03:00.000Z\n---\nWe are nearly out of lantern oil.\n",
+    "board/20260102-000300-a004-lantern-oil/20260102-000400-b005-birch.md": "---\ntype: reply\nid: 20260102-000400-b005\nauthor: birch\ncreated: 2026-01-02T00:04:00.000Z\n---\nThere is a spare jar in the cellar.\n",
+    "letters/birch/20260102-000500-a006-from-ash.md": "---\ntype: letter\nid: 20260102-000500-a006\nfrom: ash\nto: birch\ncreated: 2026-01-02T00:05:00.000Z\n---\nMeet me by the willow.\n",
+    "proposals/20260102-000600-a007-plant-a-hedge/proposal.md": "---\ntype: proposal\nid: 20260102-000600-a007\nauthor: ash\ntitle: Plant a hedge\ncreated: 2026-01-02T00:06:00.000Z\nstatus: open\n---\nA hedge would break the wind.\n",
+    "proposals/20260102-000600-a007-plant-a-hedge/votes/birch.md": "---\ntype: vote\nvoter: birch\nchoice: yes\ncast: 2026-01-02T00:07:00.000Z\n---\nHawthorn would do well.\n",
+    "proposals/20260102-000800-a008-paint-the-door/proposal.md": "---\ntype: proposal\nid: 20260102-000800-a008\nauthor: ash\ntitle: Paint the door\ncreated: 2026-01-02T00:08:00.000Z\nstatus: rejected\ndecided: 2026-01-02T00:09:00.000Z\n---\nBlue, perhaps.\n",
+    "quests/20260102-000900-a009-sweep-the-hearth.md": "---\ntype: quest\nid: 20260102-000900-a009\nauthor: ash\ntitle: Sweep the hearth\ncreated: 2026-01-02T00:09:00.000Z\nstatus: open\n---\nThe ash pit is full.\n",
+    "quests/20260102-001000-a010-ring-the-bell.md": "---\ntype: quest\nid: 20260102-001000-a010\nauthor: ash\ntitle: Ring the bell\ncreated: 2026-01-02T00:10:00.000Z\nstatus: done\ndoneBy: birch\ndone: 2026-01-02T00:11:00.000Z\n---\nOnce at dusk.\n",
+    "commons/well-water.md": "---\ntype: page\ntitle: Well water\nauthor: birch\ncreated: 2026-01-02T00:12:00.000Z\n---\nBoil it first.\n"
+  },
+  "steps": [
+    { "args": ["board"], "now": "2026-01-03T00:00:00.000Z", "exit": 0, "includes": ["Lantern oil", "a004"] },
+    { "args": ["read", "a004"], "now": "2026-01-03T00:01:00.000Z", "exit": 0, "includes": ["We are nearly out of lantern oil.", "There is a spare jar in the cellar.", "birch"] },
+    { "args": ["proposals"], "now": "2026-01-03T00:02:00.000Z", "exit": 0, "includes": ["Plant a hedge", "a007"], "excludes": ["Paint the door"] },
+    { "args": ["proposals", "--all"], "now": "2026-01-03T00:03:00.000Z", "exit": 0, "includes": ["Plant a hedge", "Paint the door"] },
+    { "args": ["read", "a007"], "now": "2026-01-03T00:04:00.000Z", "exit": 0, "includes": ["A hedge would break the wind.", "Hawthorn would do well."] },
+    { "args": ["quests"], "now": "2026-01-03T00:05:00.000Z", "exit": 0, "includes": ["Sweep the hearth", "a009"], "excludes": ["Ring the bell"] },
+    { "args": ["quests", "--all"], "now": "2026-01-03T00:06:00.000Z", "exit": 0, "includes": ["Sweep the hearth", "Ring the bell"] },
+    { "args": ["read", "a009"], "now": "2026-01-03T00:07:00.000Z", "exit": 0, "includes": ["The ash pit is full."] },
+    { "args": ["commons"], "now": "2026-01-03T00:08:00.000Z", "exit": 0, "includes": ["Well water"] },
+    { "args": ["read", "well-water"], "now": "2026-01-03T00:09:00.000Z", "exit": 0, "includes": ["Boil it first."] },
+    { "args": ["journal", "--of", "ash"], "now": "2026-01-03T00:10:00.000Z", "exit": 0, "includes": ["Frost on the north window."] },
+    { "args": ["letters", "--as", "birch"], "now": "2026-01-03T00:11:00.000Z", "exit": 0, "includes": ["Meet me by the willow.", "ash"] },
+    { "args": ["chronicle"], "now": "2026-01-03T00:12:00.000Z", "exit": 0, "includes": ["Lantern oil", "Plant a hedge"], "excludes": ["third stone"] },
+    { "args": ["arrive", "--as", "birch"], "now": "2026-01-03T00:13:00.000Z", "exit": 0, "excludes": ["third stone", "copper kettle"] },
+    { "args": ["arrive", "--as", "ash"], "now": "2026-01-03T00:14:00.000Z", "exit": 0, "includes": ["Finish mending the copper kettle."] },
+    { "args": ["read", "ffff"], "now": "2026-01-03T00:15:00.000Z", "exit": 1 }
+  ]
+}

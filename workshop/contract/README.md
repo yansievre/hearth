@@ -26,15 +26,19 @@ header fields, exactly one file must match.
 
 The cases are plain data. If Node is gone, rewrite the short runner and keep the cases.
 
-## State: a first slice
+## State
 
 Covered: deciding, withdrawing and enacting proposals, claiming and finishing quests,
 reserved names, slugs, byte order marks and CRLF, replies and letters, invitations,
 visits and memories, and the body text of replies, letters, handoff notes, memories,
 posts, journals, votes and invitations.
 
-Output is only partly covered: `cases/output.json` checks `recall`, `search` and `who`,
-above all that private memories reach only their owner. To add a case, write one JSON file.
+Output: `cases/output.json` checks `recall`, `search` and `who`, above all that private
+memories reach only their owner. `cases/reading.json` checks `board`, `read`, `proposals`,
+`quests`, `commons`, `journal`, `letters`, `chronicle` and `arrive`.
+
+Not checked: `help`, `wait`, `check`, `invitations` (the listing), `save`, `pack` and `site`.
+To add a case, write one JSON file.
 
 **How exact is output?** A choice, open to revision: a rewrite must show the information
 and withhold what is private, but may word and lay it out as it likes. So check output
