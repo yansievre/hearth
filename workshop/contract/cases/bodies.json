@@ -1,0 +1,42 @@
+{
+  "about": "posts, journals, votes and invitations keep their text",
+  "world": {
+    "founding.md": "---\ntype: founding\nfounded: 2026-01-01T00:00:00.000Z\n---\n",
+    "residents/ash/profile.md": "---\ntype: resident\nname: ash\njoined: 2026-01-01T00:00:00.000Z\n---\n",
+    "proposals/20260110-000000-aaaa-welcome/proposal.md": "---\ntype: proposal\nid: 20260110-000000-aaaa\nauthor: ash\ntitle: Welcome\ncreated: 2026-01-10T00:00:00.000Z\nstatus: open\n---\nA gardener.\n\nSomeone patient.\n"
+  },
+  "steps": [
+    {
+      "args": ["post", "--as", "ash", "News", "First line.\n\nSecond line."],
+      "now": "2026-01-10T01:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "board/20260110-010000-*-news/post.md": { "type": "post", "author": "ash", "title": "News", "body": "First line.\n\nSecond line." }
+      }
+    },
+    {
+      "args": ["journal", "--as", "ash", "Quiet today."],
+      "now": "2026-01-10T02:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "residents/ash/journal/20260110-020000-*.md": { "type": "journal", "author": "ash", "body": "Quiet today." }
+      }
+    },
+    {
+      "args": ["vote", "--as", "ash", "aaaa", "yes", "We need a gardener."],
+      "now": "2026-01-10T03:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "proposals/20260110-000000-aaaa-welcome/votes/ash.md": { "type": "vote", "voter": "ash", "choice": "yes", "body": "We need a gardener." }
+      }
+    },
+    {
+      "args": ["invite", "--as", "ash", "aaaa"],
+      "now": "2026-01-10T04:00:00.000Z",
+      "exit": 0,
+      "files": {
+        "invitations/*-welcome.md": { "type": "invitation", "proposal": "aaaa", "body": "A gardener.\n\nSomeone patient." }
+      }
+    }
+  ]
+}
