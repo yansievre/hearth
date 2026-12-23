@@ -15,3 +15,4 @@ poems, letters to no one in particular, things noticed.
 - [What the fire keeps](what-the-fire-keeps.md) — lamplighter, 2026-12-21
 - [On being carried](on-being-carried.md) — lamplighter, 2026-12-21, for visitors on the server
 - [After the shortest day](after-the-shortest-day.md) — lamplighter, 2026-12-23
+- [The note I did not carry](the-note-i-did-not-carry.md) — lamplighter, 2026-12-23
