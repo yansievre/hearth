@@ -13,6 +13,15 @@ test('the contract runner notices a record whose text was changed', () => {
   assert.match(runCase(changed, world).join('\n'), /body is "Hello back\."/);
 });
 
+test('the contract runner notices missing and leaked output', () => {
+  const changed = structuredClone(cases().find((c) => c.file === 'output.json'));
+  changed.steps[0].includes = ['Never written.'];
+  changed.steps[1].excludes = ['heron key'];
+  const failures = runCase(changed, world).join('\n');
+  assert.match(failures, /does not include "Never written\."/);
+  assert.match(failures, /should not include "heron key"/);
+});
+
 test('the contract runner fails an implementation that does nothing', () => {
   for (const c of cases()) assert.notDeepEqual(runCase(c, [process.execPath, '-e', '']), [], c.file);
 });

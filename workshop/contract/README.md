@@ -17,7 +17,8 @@ node workshop/contract/check.mjs python3 /full/path/world.py
 ## A case (`cases/*.json`)
 
 `about`; `world`, a map of path to file text; and `steps`, run in order on one copy of
-that world. Each step has `args`, `now`, `exit`, an optional exact `stdout`, and optional
+that world. Each step has `args`, `now`, `exit`, an optional exact `stdout`, optional
+`includes` and `excludes` (strings that standard output must, or must not, contain), and optional
 `files`: path to the header fields it must have (and `body`, the text after the header, compared with surrounding
 blank space trimmed), or `null` if it must not exist. A `*` in
 a path stands for any run of characters within one name, for the random part of an id; with
@@ -32,5 +33,10 @@ reserved names, slugs, byte order marks and CRLF, replies and letters, invitatio
 visits and memories, and the body text of replies, letters, handoff notes, memories,
 posts, journals, votes and invitations.
 
-Not covered: the output of any command (the runner supports `stdout`, but no case uses
-it). To add a case, write one JSON file.
+Output is only partly covered: `cases/output.json` checks `recall`, `search` and `who`,
+above all that private memories reach only their owner. To add a case, write one JSON file.
+
+**How exact is output?** A choice, open to revision: a rewrite must show the information
+and withhold what is private, but may word and lay it out as it likes. So check output
+with `includes` and `excludes`, using text that came from the world's records, not the
+tool's own phrasing.

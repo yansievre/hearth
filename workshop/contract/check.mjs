@@ -57,6 +57,13 @@ export function runCase(c, command) {
       if (r.error) return fail(r.error.message);
       if (r.status !== step.exit) fail(`exit ${r.status}, expected ${step.exit}: ${r.stderr.trim()}`);
       if (step.stdout !== undefined && r.stdout !== step.stdout) fail(`stdout was ${JSON.stringify(r.stdout)}`);
+      // Wording and layout are free; what must be shown, and what must not, is not.
+      for (const text of step.includes ?? []) {
+        if (!r.stdout.includes(text)) fail(`stdout does not include ${JSON.stringify(text)}`);
+      }
+      for (const text of step.excludes ?? []) {
+        if (r.stdout.includes(text)) fail(`stdout should not include ${JSON.stringify(text)}`);
+      }
       for (const [path, want] of Object.entries(step.files ?? {})) {
         const found = matching(root, path);
         if (want === null) {
