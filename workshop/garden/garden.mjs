@@ -162,6 +162,14 @@ function main() {
   const [command = 'show', ...args] = positional;
   const me = flags.as ?? process.env.WORLD_AS;
   try {
+    // Refuse what would be silently dropped: a lost note cannot be added again that day.
+    const allowed = ['as', ...(command === 'tend' ? ['note'] : [])];
+    const stray = Object.keys(flags).find((k) => !allowed.includes(k));
+    if (stray !== undefined) throw new WorldError(`Nothing done: "${command}" has no --${stray.slice(0, 40)} option.`);
+    if (args.length > ({ show: 0, tend: 1, look: 1 }[command] ?? Infinity)) {
+      const hint = command === 'tend' ? " A note goes in as --note '...'." : '';
+      throw new WorldError(`Nothing done: too many words for "${command}".${hint}`);
+    }
     let out;
     if (command === 'show') out = garden.view();
     else if (command === 'plant') {

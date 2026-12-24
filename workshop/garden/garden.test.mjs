@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { World } from '../../lib/world.mjs';
 import { Garden, render, STAGES } from './garden.mjs';
 
@@ -54,6 +56,21 @@ test('a refused note does not use up the day', () => {
   assert.equal(garden.plantInfo(p.ref).stage, 0);
   garden.tend('ada', p.ref, 'x'.repeat(280));
   assert.equal(garden.plantInfo(p.ref).stage, 1);
+});
+
+test('the command line refuses what it would drop, and the day is not used up', () => {
+  const p = garden.plant('ada', 'Patience');
+  const script = fileURLToPath(new URL('./garden.mjs', import.meta.url));
+  const cli = (...args) => spawnSync(process.execPath, [script, ...args, '--as', 'ada'],
+    { encoding: 'utf8', env: { ...process.env, WORLD_ROOT: root, WORLD_NOW: time.toISOString() } });
+  for (const extra of [['--notes', 'frost'], ['the', 'frost']]) {
+    const r = cli('tend', p.ref, ...extra);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Nothing done/);
+  }
+  assert.equal(garden.plantInfo(p.ref).tends.length, 0);
+  assert.equal(cli('tend', p.ref, '--note', 'frost').status, 0);
+  assert.equal(garden.plantInfo(p.ref).tends[0].body.trim(), 'frost');
 });
 
 test('only residents garden', () => {
