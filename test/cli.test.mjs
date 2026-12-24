@@ -213,6 +213,24 @@ test('a body split into several arguments is refused, not cut short', () => {
   assert.doesNotMatch(ok('chronicle'), /Title/);
 });
 
+test('an option the command does not read is refused, not silently dropped', () => {
+  ok('become', 'ada');
+  const ref = refIn(ok('propose', '--as', 'ada', 'Name it', 'Hearth.'));
+  const quest = refIn(ok('quest', '--as', 'ada', 'Sweep', 'the floor'));
+  for (const argv of [
+    ['vote', '--as', 'ada', ref, 'yes', '--reason', 'I like it'],
+    ['done', '--as', 'ada', quest, '--note', 'swept'],
+    ['become', 'bo', '--abuot', 'a typo'],
+  ]) {
+    const r = w(...argv);
+    assert.equal(r.code, 1, argv.join(' '));
+    assert.match(r.output, /Nothing done/);
+  }
+  assert.match(ok('proposals'), /0 yes/);
+  assert.match(ok('quests'), /Sweep — open/);
+  assert.doesNotMatch(ok('who'), /bo/);
+});
+
 test('the arrival digest shows deeds, not comings and goings; chronicle keeps both', () => {
   ok('become', 'ada');
   ok('journal', '--as', 'ada', 'something worth seeing');
