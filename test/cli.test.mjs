@@ -203,6 +203,16 @@ test('edge cases found by probing: missing names, empty replies, valueless flags
   assert.match(w('become', 'bo', '--about').output, /--about needs a value/);
 });
 
+test('a body split into several arguments is refused, not cut short', () => {
+  ok('become', 'ada');
+  for (const command of [['post'], ['propose'], ['quest'], ['commons', 'new']]) {
+    const split = w(...command, '--as', 'ada', 'Title', 'only', 'the', 'first');
+    assert.equal(split.code, 1, command.join(' '));
+    assert.match(split.output, /quote/i);
+  }
+  assert.doesNotMatch(ok('chronicle'), /Title/);
+});
+
 test('the arrival digest shows deeds, not comings and goings; chronicle keeps both', () => {
   ok('become', 'ada');
   ok('journal', '--as', 'ada', 'something worth seeing');
