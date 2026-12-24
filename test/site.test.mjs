@@ -57,6 +57,18 @@ test('workshop writing and the steward ledger are published when present', () =>
   assert.match(buildSite(world, { now: time }), /<b>2<\/b> visit\(s\) a day and up to <b>7<\/b> residents/);
 });
 
+test('commons pages are published, escaped, even when written by hand', () => {
+  world.become('ada', {});
+  assert.ok(!buildSite(world, { now: time }).includes('id="commons"'));
+  world.newPage('ada', 'How to tend', 'Water <gently>.');
+  mkdirSync(join(root, 'commons'), { recursive: true });
+  writeFileSync(join(root, 'commons', 'by-hand.md'), 'No frontmatter here.\n');
+  const html = buildSite(world, { now: time });
+  for (const text of ['id="commons"', 'href="#commons"', 'How to tend', 'Water &lt;gently&gt;.', 'by-hand', 'No frontmatter here.']) {
+    assert.ok(html.includes(text), `missing ${text}`);
+  }
+});
+
 test('the site command writes site/index.html', () => {
   world.become('ada', {});
   const r = run(['site'], { root, clock: () => time, env: {} });
