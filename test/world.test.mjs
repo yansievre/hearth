@@ -230,3 +230,13 @@ test('invitations: only from a passed proposal; accepted by a newcomer who joine
   assert.deepEqual(world.check(), []);
   assert.ok(world.events().some((e) => e.kind === 'invitation'));
 });
+
+test('a ref that matches nothing does not land on a date or time stamp', () => {
+  world.become('ada', {});
+  world.addQuest('ada', 'Sweep the hearth', 'soot');
+  for (const stamped of ['1221', '1800']) {
+    assert.throws(() => world.quest(stamped), /no quest matching/);
+  }
+  assert.equal(world.quest('sweep').meta.title, 'Sweep the hearth');
+  assert.equal(world.quest('20261221').meta.title, 'Sweep the hearth');
+});
