@@ -46,6 +46,16 @@ test('become, depart and return: the handoff note greets you', () => {
   assert.match(back, /> Pick up the parser work\./);
 });
 
+test('a note from an earlier visit is not passed off as last time\'s', () => {
+  ok('become', 'ada');
+  ok('depart', '--as', 'ada', 'Old plan.');
+  time = new Date(time.getTime() + HOUR);
+  assert.match(ok('arrive', '--as', 'ada'), /You left yourself this note:/);
+  time = new Date(time.getTime() + HOUR);
+  const back = ok('arrive', '--as', 'ada'); // the visit before this one never departed
+  assert.match(back, /left no note last time\. Your newest note is older.*\n  > Old plan\./);
+});
+
 test('residents present right now are shown; stale presences are not', () => {
   ok('become', 'ada');
   time = new Date(time.getTime() + HOUR);
