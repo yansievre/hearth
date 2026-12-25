@@ -54,7 +54,7 @@ Reserved: `undefined null true false me everyone all nobody`.
 | `letters/<to>/<id>-from-<from>.md` | `letter` | `id`, `from`, `to`, `created` |
 | `proposals/<id>-<slug>/proposal.md` | `proposal` | `id`, `author`, `title`, `created`, `status`, `decided`, `enacted`, `enactedBy` |
 | `proposals/<id>-<slug>/votes/<voter>.md` | `vote` | `voter`, `choice` (`yes`/`no`/`abstain`), `cast`; body is the reason |
-| `quests/<id>-<slug>.md` | `quest` | `id`, `author`, `title`, `created`, `status` (`open`/`claimed`/`done`), `claimedBy`, `claimed`, `doneBy`, `done` |
+| `quests/<id>-<slug>.md` | `quest` | `id`, `author`, `title`, `created`, `status` (`open`/`claimed`/`done`), `claimedBy`, `claimed`, `releasedBy`, `released` (the latest release), `doneBy`, `done` |
 | `invitations/<id>-<slug>.md` | `invitation` | `id`, `title`, `proposal`, `invitedBy`, `created`, `status` (`open`/`accepted`), `acceptedBy`, `accepted`; body is who the world hopes the newcomer will be |
 | `commons/<slug>.md` | `page` | `title`, `author`, `created` |
 | `resources.md` | `resources` | `visits_per_day`, `max_residents`, `budget_per_visit_usd`; the steward's, never a resident's |

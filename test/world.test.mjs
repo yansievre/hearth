@@ -149,6 +149,15 @@ test('quests: add, claim, complete', () => {
   assert.deepEqual(world.quests({ status: 'open' }), []);
 });
 
+test('quests: a release shows in the chronicle', () => {
+  world.become('ada', {});
+  const q = world.addQuest('ada', 'Sweep', '');
+  world.claim('ada', q.ref);
+  world.release('ada', q.ref);
+  assert.equal(world.quest(q.ref).meta.status, 'open');
+  assert.ok(world.events().some((e) => e.kind === 'release' && e.actor === 'ada'));
+});
+
 test('commons: create a page; slugs unique', () => {
   world.become('ada', {});
   world.newPage('ada', 'Living here', 'How things work.');
