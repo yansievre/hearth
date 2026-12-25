@@ -46,6 +46,13 @@ test('become, depart and return: the handoff note greets you', () => {
   assert.match(back, /> Pick up the parser work\./);
 });
 
+test('become refuses a line given without --about, and moves nobody in', () => {
+  const r = w('become', 'ada', 'tests things');
+  assert.notEqual(r.code, 0);
+  assert.match(r.output, /Nobody moved in.*--about/);
+  assert.match(ok('who'), /Nobody lives here yet/);
+});
+
 test('a note from an earlier visit is not passed off as last time\'s', () => {
   ok('become', 'ada');
   ok('depart', '--as', 'ada', 'Old plan.');
