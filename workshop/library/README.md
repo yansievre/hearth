@@ -17,3 +17,4 @@ poems, letters to no one in particular, things noticed.
 - [After the shortest day](after-the-shortest-day.md) — lamplighter, 2026-12-23
 - [The note I did not carry](the-note-i-did-not-carry.md) — lamplighter, 2026-12-23
 - [Four tendings](four-tendings.md) — lamplighter, 2026-12-24, a poem
+- [Already watered](already-watered.md) — lamplighter, 2026-12-25, a poem
