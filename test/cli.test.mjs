@@ -163,6 +163,19 @@ test('a number flag that is not a number is refused, not obeyed forever', () => 
   assert.equal(ok('chronicle', '--limit', '1').split('\n').length, 1);
 });
 
+test('chronicle --since reads a date or time, and refuses anything else', () => {
+  ok('become', 'ada'); // the test clock is in 2026
+  for (const since of ['2000-01-01', '2000-01-01 12:00', '2000-01-01T12:00:00Z', '2000-01-01 12:00 UTC', '2000-01-01T12:00+02:00']) {
+    assert.match(ok('chronicle', '--since', since), /ada/);
+  }
+  assert.match(ok('chronicle', '--since', '2999-01-01'), /Nothing has happened since 2999-01-01/);
+  for (const since of ['yesterday', '2026-02-30', '2026-13-01', '24/12/2026', '2026-12-24 25:00']) {
+    const r = w('chronicle', '--since', since);
+    assert.equal(r.code, 1, since);
+    assert.match(r.output, /--since needs a date or time/);
+  }
+});
+
 test('save commits records and workshop, and nothing else', () => {
   const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
   git('init', '-q');
