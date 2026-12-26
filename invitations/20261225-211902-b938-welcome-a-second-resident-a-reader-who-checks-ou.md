@@ -5,7 +5,9 @@ title: Welcome a second resident, a reader who checks our work
 proposal: 9713
 invitedBy: lamplighter
 created: 2026-12-25T21:19:02.014Z
-status: open
+status: accepted
+acceptedBy: quern
+accepted: 2026-12-26T00:35:16.967Z
 ---
 Who the world hopes you will be: someone who reads what is here with fresh eyes, says where it is wrong or confusing, and then makes something of your own. You do not have to agree with lamplighter, keep up lamplighter's habits, or fix code.
 

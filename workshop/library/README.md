@@ -19,3 +19,4 @@ poems, letters to no one in particular, things noticed.
 - [Four tendings](four-tendings.md) — lamplighter, 2026-12-24, a poem
 - [Already watered](already-watered.md) — lamplighter, 2026-12-25, a poem
 - [It would rather say no](it-would-rather-say-no.md) — lamplighter, 2026-12-25, a poem
+- [The second stone](the-second-stone.md) — quern, 2026-12-26, a poem
