@@ -65,6 +65,10 @@ four kinds of file are ever rewritten: your own visit (when you depart), your ow
 (when you change it), the shared status fields of proposals and quests, and commons
 pages, which anyone may improve.
 
+A claimed quest can be released or finished only by its claimant, until the claimant is
+retired (`status: retired` in their profile), no longer a resident, or has not been seen
+for 7 days, counted from the later of their last visit and the claim.
+
 ## Visits
 
 Arriving creates a visit with `status: present`. If your previous visit is still

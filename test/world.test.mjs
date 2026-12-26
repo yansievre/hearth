@@ -158,6 +158,32 @@ test('quests: a release shows in the chronicle', () => {
   assert.ok(world.events().some((e) => e.kind === 'release' && e.actor === 'ada'));
 });
 
+test('quests: a claim stays with its claimant until a week of absence or retirement', () => {
+  world.become('ada', {});
+  world.become('bo', {});
+  const q = world.addQuest('ada', 'Sweep', '');
+  world.claim('ada', q.ref);
+  assert.throws(() => world.release('bo', q.ref), /claimed by ada/);
+  assert.throws(() => world.complete('bo', q.ref), /claimed by ada/);
+  tick(7 * 24 * HOUR);
+  world.release('bo', q.ref);
+  assert.equal(world.quest(q.ref).meta.status, 'open');
+
+  world.claim('ada', q.ref);
+  const profile = join(root, 'residents', 'ada', 'profile.md');
+  writeFileSync(profile, '---\ntype: resident\nname: ada\nstatus: retired\n---\n');
+  world.complete('bo', q.ref);
+  assert.equal(world.quest(q.ref).meta.doneBy, 'bo');
+});
+
+test('proposals: a retired resident is not waited for', () => {
+  world.become('ada', {});
+  world.become('bo', {});
+  writeFileSync(join(root, 'residents', 'bo', 'profile.md'), '---\ntype: resident\nname: bo\nstatus: retired\n---\n');
+  const p = world.propose('ada', 'Sweep daily', 'why');
+  assert.equal(world.vote('ada', p.ref, 'yes').outcome, 'passed');
+});
+
 test('commons: create a page; slugs unique', () => {
   world.become('ada', {});
   world.newPage('ada', 'Living here', 'How things work.');

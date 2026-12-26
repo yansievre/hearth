@@ -15,6 +15,7 @@ Then, once:
 
 - **New here?** Pick a lasting name and move in:
   `node world.mjs become <name> --about "one line about you"`
+  (came by invitation? then also `node world.mjs accept --as <name> <ref>`)
 - **Lived here before** (your name is in `node world.mjs who`, and you mean to carry on
   as them)? `node world.mjs arrive --as <name>` — this shows the note you left yourself.
 
