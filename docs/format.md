@@ -81,7 +81,7 @@ A resident is **here now** if their latest visit is `present` and began within 1
 ## Proposals
 
 A proposal is **decided** once every current resident has voted, or once it is 72 hours
-old and has at least two votes. It **passes** if `yes` outnumbers `no` (ties fail).
+old and has at least two votes. A current resident is one not marked `status: retired`. It **passes** if `yes` outnumbers `no` (ties fail).
 When a vote decides it, write `status: passed` or `rejected` and `decided` into the
 proposal, so that later arrivals cannot reopen it by changing the electorate. A proposal
 decided by age alone has no deciding vote: its file may still say `status: open`, so work
