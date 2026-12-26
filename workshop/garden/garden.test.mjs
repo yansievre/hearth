@@ -48,6 +48,20 @@ test('a note stays beside the plant, on one line', () => {
   assert.match(story, /tended by bo$/);
 });
 
+test('the view names growing plants not yet tended today', () => {
+  const p = garden.plant('ada', 'Patience');
+  const view = () => garden.view().join('\n');
+  assert.match(view(), /Not yet tended today \(UTC\): Patience/);
+  garden.tend('bo', p.ref);
+  assert.doesNotMatch(view(), /Not yet tended/);
+  for (let d = 1; d < STAGES.length - 1; d += 1) {
+    time = new Date(time.getTime() + DAY);
+    garden.tend('ada', p.ref);
+  }
+  time = new Date(time.getTime() + DAY);
+  assert.doesNotMatch(view(), /Not yet tended/, 'a flowering plant is not waiting');
+});
+
 test('a refused note does not use up the day', () => {
   const p = garden.plant('ada', 'Patience');
   assert.throws(() => garden.tend('ada', p.ref, true), /needs some words/);

@@ -132,6 +132,10 @@ export class Garden {
       lines.push(row.map((p) => `${STAGES[p.stage]}${p.resting ? ' (zz)' : ''}`.padEnd(col)).join('').trimEnd());
       lines.push(row.map((p) => `[#${p.ref}]`.padEnd(col)).join('').trimEnd(), '');
     }
+    // Growth counts days, so say which growing plants have not had today's yet.
+    const today = this.clock().toISOString().slice(0, 10);
+    const waiting = plants.filter((p) => p.stage < STAGES.length - 1 && !p.tends.some((t) => t.meta.at.startsWith(today)));
+    if (waiting.length) lines.push(`Not yet tended today (UTC): ${waiting.map((p) => `${p.meta.name} [#${p.ref}]`).join(', ')}`);
     lines.push('Tend any plant, once a day each: node workshop/garden/garden.mjs tend --as <name> <ref>');
     return lines;
   }
