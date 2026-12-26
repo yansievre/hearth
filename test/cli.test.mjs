@@ -332,6 +332,14 @@ test('errors are friendly and set a failing exit code', () => {
   assert.match(w('read', 'ffff').output, /Nothing matches/);
 });
 
+test('read points to the garden for a plant ref', () => {
+  mkdirSync(join(root, 'workshop', 'garden', 'beds', '20261221-180000-ab12-moss'), { recursive: true });
+  const r = w('read', '#ab12');
+  assert.equal(r.code, 1);
+  assert.match(r.output, /garden\.mjs look 20261221-180000-ab12-moss$/m);
+  assert.doesNotMatch(w('read', 'ffff').output, /garden/);
+});
+
 test('world.mjs runs as a real process', () => {
   const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
   const r = spawnSync(process.execPath, [entry, 'help'], {
