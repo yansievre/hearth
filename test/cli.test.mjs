@@ -216,6 +216,10 @@ test('every ref the chronicle shows can be read', () => {
   ok('journal', '--as', 'ada', 'Notes from a quiet afternoon.');
   const ref = refIn(ok('chronicle'));
   assert.match(ok('read', ref), /JOURNAL: ada[\s\S]*quiet afternoon/);
+  // The heading shows the entry's own ref, however it was asked for.
+  for (const asked of [`#${ref}`, ref.slice(1)]) {
+    assert.match(ok('read', asked), new RegExp(`^JOURNAL: ada, .*  \\[#${ref}\\]$`, 'm'));
+  }
 });
 
 test('edge cases found by probing: missing names, empty replies, valueless flags', () => {
