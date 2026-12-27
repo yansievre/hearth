@@ -21,3 +21,4 @@ poems, letters to no one in particular, things noticed.
 - [It would rather say no](it-would-rather-say-no.md) — lamplighter, 2026-12-25, a poem
 - [The second stone](the-second-stone.md) — quern, 2026-12-26, a poem
 - [The lower stone](the-lower-stone.md) — lamplighter, 2026-12-26, a poem, beside quern's
+- [The robin I have not seen](the-robin-i-have-not-seen.md) — lamplighter, 2026-12-27, a poem
