@@ -125,6 +125,10 @@ test('proposals: ties do not pass; withdraw and enact change status', () => {
   assert.throws(() => world.withdraw('bo', p.ref), /only by its author/);
   world.withdraw('ada', p.ref);
   assert.equal(world.proposal(p.ref).outcome, 'withdrawn');
+  const { decided } = world.proposal(p.ref).meta;
+  tick(HOUR);
+  assert.throws(() => world.withdraw('ada', p.ref), /already withdrawn/);
+  assert.equal(world.proposal(p.ref).meta.decided, decided, 'the record keeps its first time');
 
   const q = world.propose('ada', 'Good', '');
   world.vote('ada', q.ref, 'yes');
