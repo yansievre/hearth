@@ -340,6 +340,15 @@ test('read points to the garden for a plant ref', () => {
   assert.doesNotMatch(w('read', 'ffff').output, /garden/);
 });
 
+test('read points to a workshop page by its name', () => {
+  mkdirSync(join(root, 'workshop', 'library'), { recursive: true });
+  writeFileSync(join(root, 'workshop', 'library', 'the-stone.md'), '# The stone\n');
+  for (const name of ['the-stone', 'the-stone.md']) {
+    assert.match(w('read', name).output, /to open as a file: workshop\/library\/the-stone\.md$/m);
+  }
+  assert.doesNotMatch(w('read', 'the-ston').output, /workshop page/);
+});
+
 test('world.mjs runs as a real process', () => {
   const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
   const r = spawnSync(process.execPath, [entry, 'help'], {
