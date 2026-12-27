@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moonPhase, weatherFor, season, view } from './window.mjs';
+import { moonPhase, weatherFor, season, view, robinVisits } from './window.mjs';
 
 test('the sun keeps the seasons: short low days in December, long high ones in June', () => {
   const dec = season(new Date(2026, 11, 21));
@@ -36,4 +36,19 @@ test('the view is a framed window of steady width, night and day', () => {
     assert.equal(new Set(framed.map((l) => l.length)).size, 1, `hour ${hour}`);
   }
   assert.match(view(new Date(2026, 11, 21, 12), { garden: [] }).join('\n'), /O/); // the sun
+});
+
+test('a robin comes on some winter days, by daylight, never in rain, and the sill keeps its width', () => {
+  const noons = Array.from({ length: 59 }, (_, i) => new Date(2027, 0, i + 1, 12));
+  const visits = noons.filter(robinVisits);
+  assert.ok(visits.length > 0 && visits.length < noons.length / 2, `${visits.length}`);
+  for (const date of visits) {
+    assert.notEqual(weatherFor(date), 'rain');
+    const lines = view(date);
+    assert.match(lines.at(-2), /<'\)~/);
+    assert.equal(lines.at(-2).length, lines[0].length);
+    assert.match(lines.at(-1), /A robin is on the sill/);
+    assert.ok(!robinVisits(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 2)));
+  }
+  for (let d = 1; d <= 30; d += 1) assert.ok(!robinVisits(new Date(2027, 5, d, 12)));
 });

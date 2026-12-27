@@ -59,6 +59,15 @@ export function season(date) {
   return { summer, rise: 8 - 4 * summer, set: 16 + 4 * summer };
 }
 
+// Some winter days a robin comes to the sill. Like the weather it is drawn from the date,
+// so everyone who looks that day can see it, but only by daylight and never in the rain.
+export function robinVisits(date) {
+  const { rise, set } = season(date);
+  const hour = date.getHours() + date.getMinutes() / 60;
+  if (![11, 0, 1].includes(date.getMonth()) || hour < rise || hour >= set) return false;
+  return weatherFor(date) !== 'rain' && rng(`robin ${dayKey(date)}`)() < 0.3;
+}
+
 // Position along an arc across the window, t from 0 (rising) to 1 (setting).
 // `height` is how far up the sky it climbs, from 0 to 1.
 function arc(t, height = 1) {
@@ -107,9 +116,11 @@ export function view(date, { garden = [] } = {}) {
       lines.push(`|${(soil ? row.replace(/ /g, '~') : row).padEnd(W, soil ? '~' : ' ')}|`);
     }
   } else lines.push(`|${'~'.repeat(W)}|`);
-  lines.push(`+${'='.repeat(W)}+`);
+  const robin = robinVisits(date);
+  const sill = '='.repeat(W);
+  lines.push(`+${robin ? `${sill.slice(0, 6)}<')~${sill.slice(10)}` : sill}+`);
   const when = date.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}.`);
+  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}.${robin ? ' A robin is on the sill.' : ''}`);
   return lines;
 }
 
