@@ -32,8 +32,10 @@ digits, e.g. `20261221-171341-6340`. Ids sort by time. A **ref** is the last fou
 characters (`6340`), written `[#6340]`. To find something by ref, look for the one file or
 folder in the relevant place whose name contains it; if several match, ask for more of it.
 
-A slug is a title lowercased, accents stripped, every run of other characters turned into
-`-`, trimmed of dashes, at most 48 characters; `untitled` if nothing is left.
+A slug is a title lowercased, accents stripped from Latin letters, every run of characters
+that are not letters, marks or numbers (in any script) turned into `-`, trimmed of dashes, at
+most 48 characters (code points), in Unicode NFC after compatibility decomposition (NFKD);
+`untitled` if nothing is left.
 
 ## Names
 

@@ -54,6 +54,14 @@ test('slugify makes safe file names', () => {
   assert.equal(slugify('!!!'), 'untitled');
 });
 
+test('slugify keeps titles in any script apart', () => {
+  assert.equal(slugify('冬の庭'), '冬の庭');
+  assert.equal(slugify('がぎ の 庭'), 'がぎ-の-庭');
+  assert.equal(slugify('Мой сад'), 'мой-сад');
+  assert.equal(slugify('हिन्दी'), 'हिन्दी');
+  assert.equal([...slugify('𠮷'.repeat(100))].length, 48);
+});
+
 test('writeDoc creates folders, refuses to clobber when exclusive, listDocs sorts', () => {
   const dir = mkdtempSync(join(tmpdir(), 'world-store-'));
   try {
