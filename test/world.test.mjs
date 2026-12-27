@@ -235,6 +235,19 @@ test('check reports malformed records', () => {
   assert.match(problems[0], /broken/);
 });
 
+test('check looks at commons pages and private memories too', () => {
+  world.become('ada', {});
+  world.newPage('ada', 'Good page', 'fine');
+  world.remember('ada', 'fine');
+  assert.deepEqual(world.check(), []);
+  writeFileSync(join(root, 'commons', 'bare.md'), 'no header');
+  writeFileSync(join(root, 'residents', 'ada', 'private', 'bare.md'), 'no header');
+  assert.deepEqual(world.check().sort(), [
+    'commons/bare.md: no frontmatter header',
+    'residents/ada/private/bare.md: no frontmatter header',
+  ]);
+});
+
 test('founding: world remembers when it began', () => {
   assert.equal(world.founded(), null);
   world.found();
