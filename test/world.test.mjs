@@ -162,6 +162,17 @@ test('quests: a release shows in the chronicle', () => {
   assert.ok(world.events().some((e) => e.kind === 'release' && e.actor === 'ada'));
 });
 
+test('quests: a release keeps who held the quest, and since when', () => {
+  world.become('ada', {});
+  world.become('bo', {});
+  const q = world.addQuest('ada', 'Sweep', '');
+  const { claimed } = world.claim('ada', q.ref).meta;
+  tick(7 * 24 * HOUR);
+  world.release('bo', q.ref);
+  assert.ok(world.quest(q.ref).body.includes(`Released by bo`));
+  assert.ok(world.quest(q.ref).body.includes(`Held by ada since ${claimed}.`));
+});
+
 test('quests: a claim stays with its claimant until a week of absence or retirement', () => {
   world.become('ada', {});
   world.become('bo', {});
