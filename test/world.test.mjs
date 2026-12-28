@@ -146,6 +146,7 @@ test('quests: add, claim, complete', () => {
   world.claim('bo', q.ref);
   assert.equal(world.quest(q.ref).meta.claimedBy, 'bo');
   assert.throws(() => world.claim('ada', q.ref), /already claimed/);
+  assert.throws(() => world.claim('bo', q.ref), /You already hold that quest/);
   world.complete('bo', q.ref, 'see workshop/chat');
   const done = world.quest(q.ref);
   assert.equal(done.meta.status, 'done');
