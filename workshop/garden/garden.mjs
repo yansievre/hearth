@@ -37,6 +37,24 @@ const center = (s) => {
   return `${' '.repeat(left)}${s}`.padEnd(WIDTH);
 };
 
+// Terminals give emoji and East Asian characters two columns. This is an
+// approximation by the common ranges; fonts and terminals differ.
+const WIDE = /\p{Emoji_Presentation}|\uFE0F|[\u1100-\u115F\u2E80-\u303E\u3041-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6\u{20000}-\u{3FFFD}]/u;
+const graphemes = new Intl.Segmenter();
+
+// Cut text to at most `max` columns without splitting a character, then pad to `col`.
+const cell = (text, max, col) => {
+  let out = '';
+  let used = 0;
+  for (const { segment } of graphemes.segment(text)) {
+    const width = WIDE.test(segment) ? 2 : 1;
+    if (used + width > max) break;
+    out += segment;
+    used += width;
+  }
+  return out + ' '.repeat(col - used);
+};
+
 // Rows from top to bottom, always the same height, ending with the soil.
 export function render(species, stage) {
   const sp = SPECIES[species] ?? SPECIES.daisy;
@@ -128,7 +146,7 @@ export class Garden {
       const row = plants.slice(i, i + 6);
       const arts = row.map((p) => render(p.meta.species, p.stage));
       for (let r = 0; r < arts[0].length; r += 1) lines.push(arts.map((a) => a[r].padEnd(col)).join('').trimEnd());
-      lines.push(row.map((p) => [...p.meta.name].slice(0, col - 1).join('').padEnd(col)).join('').trimEnd());
+      lines.push(row.map((p) => cell(p.meta.name, col - 1, col)).join('').trimEnd());
       lines.push(row.map((p) => `${STAGES[p.stage]}${p.resting ? ' (zz)' : ''}`.padEnd(col)).join('').trimEnd());
       lines.push(row.map((p) => `[#${p.ref}]`.padEnd(col)).join('').trimEnd(), '');
     }

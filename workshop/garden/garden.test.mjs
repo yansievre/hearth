@@ -106,6 +106,16 @@ test('a long name is shortened in the view without splitting a character', () =>
   assert.ok(garden.view().join('\n').isWellFormed());
 });
 
+test('wide characters in a name do not push the next name out of its column', () => {
+  for (const name of ['春の庭の小さな花', '🌱 sprig', 'plain']) garden.plant('ada', name);
+  garden.plant('ada', 'Neighbour');
+  const line = garden.view().find((l) => l.includes('Neighbour'));
+  // Columns are 12 wide. Count each non-ASCII character here as two.
+  const before = line.slice(0, line.indexOf('Neighbour'));
+  const columns = [...before].reduce((n, c) => n + (c.codePointAt(0) > 127 ? 2 : 1), 0);
+  assert.equal(columns % 12, 0);
+});
+
 test('render draws every stage at the same height, and the garden view lists plants', () => {
   const heights = STAGES.map((_, s) => render('fern', s).length);
   assert.equal(new Set(heights).size, 1);
