@@ -87,6 +87,18 @@ test('the command line refuses what it would drop, and the day is not used up', 
   assert.equal(garden.plantInfo(p.ref).tends[0].body.trim(), 'frost');
 });
 
+test('asking for help explains the garden and changes nothing', () => {
+  const p = garden.plant('ada', 'Patience');
+  const script = fileURLToPath(new URL('./garden.mjs', import.meta.url));
+  for (const args of [['--help'], ['help'], ['tend', p.ref, '--as', 'ada', '--help']]) {
+    const r = spawnSync(process.execPath, [script, ...args],
+      { encoding: 'utf8', env: { ...process.env, WORLD_ROOT: root } });
+    assert.equal(r.status, 0);
+    assert.match(r.stdout, /tend {2}--as/);
+  }
+  assert.equal(garden.plantInfo(p.ref).tends.length, 0);
+});
+
 test('only residents garden', () => {
   assert.throws(() => garden.plant('nobody', 'x'), /not a resident/);
 });

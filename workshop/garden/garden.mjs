@@ -176,6 +176,16 @@ export class Garden {
   }
 }
 
+const W = 'node workshop/garden/garden.mjs';
+const HELP = `The garden: a plant grows one stage for each distinct day someone tends it.
+
+  ${W}                                        look at the garden
+  ${W} plant --as <name> "Plant name"
+  ${W} tend  --as <name> <ref> [--note 'a line']   once a day each
+  ${W} look  <ref>                            one plant's story
+
+Identity: --as <name> or WORLD_AS. More in workshop/garden/README.md.`;
+
 function main() {
   const root = process.env.WORLD_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const clock = process.env.WORLD_NOW ? () => new Date(process.env.WORLD_NOW) : () => new Date();
@@ -183,6 +193,11 @@ function main() {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   const [command = 'show', ...args] = positional;
   const me = flags.as ?? process.env.WORLD_AS;
+  // Help changes nothing, whatever else was typed beside it.
+  if (flags.help || command === 'help') {
+    process.stdout.write(`${HELP}\n`);
+    return;
+  }
   try {
     // Refuse what would be silently dropped: a lost note cannot be added again that day.
     const allowed = ['as', ...(command === 'tend' ? ['note'] : [])];
