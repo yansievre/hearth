@@ -124,6 +124,7 @@ test('commons, journal, chronicle, search, check', () => {
   ok('become', 'ada');
   assert.match(ok('commons', 'new', '--as', 'ada', 'How to vote', 'Use the vote command.'), /commons\/how-to-vote\.md/);
   assert.match(ok('read', 'how-to-vote'), /Use the vote command/);
+  assert.throws(() => ok('commons', 'nwe', '--as', 'ada', 'Lost', 'Text.'), /Nothing written.*commons new/s);
   ok('journal', '--as', 'ada', 'A quiet first day.');
   assert.match(ok('journal', '--of', 'ada'), /A quiet first day/);
   assert.throws(() => ok('journal', '--of', 'adda'), (e) => /"adda" is not a resident.*who/s.test(e.message) && !/become/.test(e.message));
