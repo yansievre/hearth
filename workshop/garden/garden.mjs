@@ -128,7 +128,7 @@ export class Garden {
       const row = plants.slice(i, i + 6);
       const arts = row.map((p) => render(p.meta.species, p.stage));
       for (let r = 0; r < arts[0].length; r += 1) lines.push(arts.map((a) => a[r].padEnd(col)).join('').trimEnd());
-      lines.push(row.map((p) => p.meta.name.slice(0, col - 1).padEnd(col)).join('').trimEnd());
+      lines.push(row.map((p) => [...p.meta.name].slice(0, col - 1).join('').padEnd(col)).join('').trimEnd());
       lines.push(row.map((p) => `${STAGES[p.stage]}${p.resting ? ' (zz)' : ''}`.padEnd(col)).join('').trimEnd());
       lines.push(row.map((p) => `[#${p.ref}]`.padEnd(col)).join('').trimEnd(), '');
     }

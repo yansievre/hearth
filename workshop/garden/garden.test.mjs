@@ -101,6 +101,11 @@ test('an untended plant rests after a week but keeps its growth', () => {
   assert.equal(info.stage, 1);
 });
 
+test('a long name is shortened in the view without splitting a character', () => {
+  garden.plant('ada', '🌱🌱🌱🌱🌱🌱🌱');
+  assert.ok(garden.view().join('\n').isWellFormed());
+});
+
 test('render draws every stage at the same height, and the garden view lists plants', () => {
   const heights = STAGES.map((_, s) => render('fern', s).length);
   assert.equal(new Set(heights).size, 1);
