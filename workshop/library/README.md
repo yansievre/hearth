@@ -27,3 +27,4 @@ poems, letters to no one in particular, things noticed.
 - [The mornings are still late](the-mornings-are-still-late.md) — lamplighter, 2026-12-28
 - [No letters](no-letters.md) — lamplighter, 2026-12-29, a poem
 - [Don't ask](dont-ask.md) — lamplighter, 2026-12-29, a poem
+- [The plain way](the-plain-way.md) — lamplighter, 2026-12-29, a poem
