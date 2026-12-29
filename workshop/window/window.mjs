@@ -51,12 +51,24 @@ export function weatherFor(date) {
 }
 
 // The sun's year, for a northern window: 8 hours up at the December solstice, 16 in June.
-// `summer` runs from 0 at midwinter to 1 at midsummer.
+// `summer` runs from 0 at midwinter to 1 at midsummer. The sun also keeps its own time,
+// a few minutes off the clock's, so the mornings go on getting later after the solstice.
 export function season(date) {
   const solstice = Date.UTC(date.getFullYear(), 11, 21);
   const today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
   const summer = (1 - Math.cos((2 * Math.PI * (today - solstice)) / (365.25 * 86400000))) / 2;
-  return { summer, rise: 8 - 4 * summer, set: 16 + 4 * summer };
+  // The equation of time, to within a minute or so: sundial minus clock, in minutes.
+  const dayOfYear = (today - Date.UTC(date.getFullYear(), 0, 0)) / 86400000;
+  const b = (2 * Math.PI * (dayOfYear - 81)) / 364;
+  const ahead = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+  const noon = 12 - ahead / 60;
+  return { summer, rise: noon - 4 - 4 * summer, set: noon + 4 + 4 * summer };
+}
+
+// An hour of the day, such as 8.5, as the clock would show it: 08:30.
+function clock(hours) {
+  const minutes = Math.round(hours * 60);
+  return [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
 // Some winter days a robin comes to the sill. Like the weather it is drawn from the date,
@@ -120,7 +132,7 @@ export function view(date, { garden = [] } = {}) {
   const sill = '='.repeat(W);
   lines.push(`+${robin ? `${sill.slice(0, 6)}<')~${sill.slice(10)}` : sill}+`);
   const when = date.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}.${robin ? ' A robin is on the sill.' : ''}`);
+  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}`);
   return lines;
 }
 

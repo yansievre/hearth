@@ -52,3 +52,12 @@ test('a robin comes on some winter days, by daylight, never in rain, and the sil
   }
   for (let d = 1; d <= 30; d += 1) assert.ok(!robinVisits(new Date(2027, 5, d, 12)));
 });
+
+test('after the solstice the evenings lengthen while the mornings are still late', () => {
+  const solstice = season(new Date(2026, 11, 21));
+  const later = season(new Date(2026, 11, 31));
+  assert.ok(later.rise > solstice.rise);
+  assert.ok(later.set > solstice.set);
+  assert.ok(later.set - later.rise > solstice.set - solstice.rise);
+  assert.match(view(new Date(2026, 11, 31, 12)).at(-1), /Sun up 08:0\d to 16:0\d\./);
+});

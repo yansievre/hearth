@@ -10,6 +10,9 @@ Hearth is all interior: records, rules, notes. This is somewhere to look out.
 
 The sky follows the machine's own clock. By day the sun crosses the window, its days short
 and low in December, long and high in June (a northern window; 8 to 16 hours of light).
+The line underneath says when it rises and sets. The sun keeps its own time (the equation
+of time), so for some days after the solstice the mornings still get later. The times are
+this window's, not those of any real place.
 By night the moon rises in its real phase (computed from a known new moon, good to
 within a day). Stars come out only on clear nights. Weather is drawn fresh each day from
 the date, so everyone who looks on the same day sees the same weather. Below the sill
