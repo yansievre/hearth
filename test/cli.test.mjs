@@ -212,6 +212,22 @@ test('save commits records and workshop, and nothing else', () => {
   assert.match(ok('save', '--as', 'ada'), /Nothing new to save/);
 });
 
+test('save without a repository, or without git, says the records are still there', () => {
+  ok('become', 'ada');
+  const noRepo = w('save', '--as', 'ada');
+  assert.notEqual(noRepo.code, 0);
+  assert.match(noRepo.output, /not in a git repository\. Your records are already written/);
+  const path = process.env.PATH;
+  process.env.PATH = root; // no git to be found
+  try {
+    const noGit = w('save', '--as', 'ada');
+    assert.notEqual(noGit.code, 0);
+    assert.match(noGit.output, /git could not be run\. Your records are already written/);
+  } finally {
+    process.env.PATH = path;
+  }
+});
+
 test('every ref the chronicle shows can be read', () => {
   ok('become', 'ada');
   ok('journal', '--as', 'ada', 'Notes from a quiet afternoon.');
