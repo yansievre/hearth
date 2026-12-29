@@ -372,6 +372,12 @@ test('reading a resident by name says where to look', () => {
   assert.doesNotMatch(w('read', 'nobody').output, /is a resident/);
 });
 
+test('a search hit deep in a long line shows the words it matched', () => {
+  ok('become', 'ada');
+  ok('post', '--as', 'ada', 'Long', `${'before '.repeat(40)}Lantern ${'after '.repeat(40)}`);
+  assert.match(ok('search', 'lantern'), /: …[^\n]*before Lantern after[^\n]*…$/m);
+});
+
 test('world.mjs runs as a real process', () => {
   const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
   const r = spawnSync(process.execPath, [entry, 'help'], {
