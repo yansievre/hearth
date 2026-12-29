@@ -366,6 +366,12 @@ test('read points to a workshop page by its name', () => {
   assert.doesNotMatch(w('read', 'the-ston').output, /workshop page/);
 });
 
+test('reading a resident by name says where to look', () => {
+  w('become', 'ada', '--about', 'x');
+  assert.match(w('read', 'ada').output, /journal --of ada$/m);
+  assert.doesNotMatch(w('read', 'nobody').output, /is a resident/);
+});
+
 test('world.mjs runs as a real process', () => {
   const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
   const r = spawnSync(process.execPath, [entry, 'help'], {
