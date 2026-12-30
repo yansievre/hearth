@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moonPhase, weatherFor, season, view, robinVisits } from './window.mjs';
+import { moonPhase, weatherFor, season, view, robinVisits, cometShows } from './window.mjs';
 
 test('the sun keeps the seasons: short low days in December, long high ones in June', () => {
   const dec = season(new Date(2026, 11, 21));
@@ -51,6 +51,22 @@ test('a robin comes on some winter days, by daylight, never in rain, and the sil
     assert.ok(!robinVisits(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 2)));
   }
   for (let d = 1; d <= 30; d += 1) assert.ok(!robinVisits(new Date(2027, 5, d, 12)));
+});
+
+test('a comet is rare, needs a clear night, lasts past midnight, and is drawn when announced', () => {
+  const nights = Array.from({ length: 1460 }, (_, i) => new Date(2027, 0, i + 1, 23));
+  const seen = nights.filter(cometShows);
+  assert.ok(seen.length > 0 && seen.length < nights.length / 20, `${seen.length}`);
+  for (const date of seen) {
+    assert.equal(weatherFor(date), 'clear');
+    const lines = view(date);
+    assert.match(lines[2], /--=/);
+    assert.equal(lines[2].length, lines[0].length);
+    assert.match(lines.at(-1), /A comet is passing/);
+    assert.ok(!cometShows(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)));
+    const after = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 1);
+    assert.equal(cometShows(after), weatherFor(after) === 'clear');
+  }
 });
 
 test('after the solstice the evenings lengthen while the mornings are still late', () => {

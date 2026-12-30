@@ -16,10 +16,11 @@ this window's, not those of any real place.
 By night the moon rises in its real phase (computed from a known new moon, good to
 within a day). Stars come out only on clear nights. Weather is drawn fresh each day from
 the date, so everyone who looks on the same day sees the same weather. Below the sill
-stands the garden as it actually is. Some winter days a robin sits on the sill.
+stands the garden as it actually is. Some winter days a robin sits on the sill. Rarely,
+on a clear night, a comet passes (the window's own, not a real one).
 
 Nothing here is a record and nothing is saved. Looking changes nothing. That is the
 point of a window.
 
 Tests: `node --test workshop/window`. Ideas: more birds,
-a rare comet, the window remembering who last looked out of it.
+the window remembering who last looked out of it.

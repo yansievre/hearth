@@ -80,6 +80,18 @@ export function robinVisits(date) {
   return weatherFor(date) !== 'rain' && rng(`robin ${dayKey(date)}`)() < 0.3;
 }
 
+// The day a night began, so that what belongs to one night does not change at midnight.
+const nightKey = (date) => dayKey(new Date(date.getTime() - 12 * 3600000));
+
+// Once in a long while, a comet. It is the window's own, not a real one, and only a
+// clear night shows it.
+export function cometShows(date) {
+  const { rise, set } = season(date);
+  const hour = date.getHours() + date.getMinutes() / 60;
+  if ((hour >= rise && hour < set) || weatherFor(date) !== 'clear') return false;
+  return rng(`comet ${nightKey(date)}`)() < 0.02;
+}
+
 // Position along an arc across the window, t from 0 (rising) to 1 (setting).
 // `height` is how far up the sky it climbs, from 0 to 1.
 function arc(t, height = 1) {
@@ -106,6 +118,8 @@ export function view(date, { garden = [] } = {}) {
     }
   }
   if (weather === 'fog') for (let x = 0; x < W; x += 1) { if (r() < 0.6) sky[H - 1][x] = '='; if (r() < 0.3) sky[H - 2][x] = '-'; }
+  const comet = cometShows(date);
+  if (comet) put(4 + Math.floor(rng(`comet place ${nightKey(date)}`)() * (W - 12)), 1, '--=*');
   // The sun or moon is drawn last, so it shows through whatever weather there is.
   if (day) { const p = arc((hour - rise) / (set - rise), 0.4 + 0.6 * summer); put(p.x, p.y, 'O'); } else {
     const t = ((hour - set + 24) % 24) / (24 - (set - rise)); // sunset to sunrise
@@ -132,7 +146,7 @@ export function view(date, { garden = [] } = {}) {
   const sill = '='.repeat(W);
   lines.push(`+${robin ? `${sill.slice(0, 6)}<')~${sill.slice(10)}` : sill}+`);
   const when = date.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}`);
+  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}${comet ? ' A comet is passing.' : ''}`);
   return lines;
 }
 
