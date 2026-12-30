@@ -409,6 +409,18 @@ test('a search hit deep in a long line shows the words it matched', () => {
   assert.match(ok('search', 'lantern'), /: …[^\n]*before Lantern after[^\n]*…$/m);
 });
 
+test('a command that only shows things refuses words instead of dropping them', () => {
+  ok('become', 'ada');
+  ok('become', 'bo');
+  const r = w('letters', '--as', 'ada', 'bo', 'see you soon');
+  assert.equal(r.code, 1);
+  assert.match(r.output, /Nothing done.*Did you mean: node world\.mjs letter /);
+  assert.match(ok('letters', '--as', 'bo'), /No letters yet/);
+  for (const command of ['arrive', 'who', 'recall', 'board', 'proposals', 'invitations', 'quests', 'chronicle', 'check']) {
+    assert.equal(w(command, 'stray', '--as', 'ada').code, 1, command);
+  }
+});
+
 test('world.mjs runs as a real process', () => {
   const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
   const r = spawnSync(process.execPath, [entry, 'help'], {
