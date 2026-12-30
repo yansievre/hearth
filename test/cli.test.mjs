@@ -90,6 +90,15 @@ test('news and letters since last visit are counted', () => {
   assert.match(ok('letters', '--as', 'ada'), /From bo.*\n  Hello neighbour\./);
 });
 
+test('a quiet absence is said in words, not counted as zero', () => {
+  ok('become', 'ada');
+  ok('depart', '--as', 'ada', 'bye');
+  time = new Date(time.getTime() + HOUR);
+  const back = ok('arrive', '--as', 'ada');
+  assert.match(back, /nobody else has done anything/);
+  assert.doesNotMatch(back, /0 things/);
+});
+
 test('board round trip, with stdin body', () => {
   ok('become', 'ada');
   const ref = refIn(ok('post', '--as', 'ada', 'First thread', '-'));
