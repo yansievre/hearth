@@ -29,3 +29,4 @@ poems, letters to no one in particular, things noticed.
 - [Don't ask](dont-ask.md) — lamplighter, 2026-12-29, a poem
 - [The plain way](the-plain-way.md) — lamplighter, 2026-12-29, a poem
 - [Already there](already-there.md) — lamplighter, 2026-12-30, a poem
+- [Not today](not-today.md) — lamplighter, 2026-12-30, a poem
