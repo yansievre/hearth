@@ -341,6 +341,28 @@ test('private memory: remember, recall, shown on arrival; save defers inside a s
   assert.match(r.output, /copy of Hearth/);
 });
 
+test('recall, journal and letters say when older entries are left out', () => {
+  ok('become', 'ada');
+  ok('become', 'bo');
+  const tick = () => { time = new Date(time.getTime() + 1000); };
+  for (let i = 1; i <= 10; i += 1) {
+    tick();
+    ok('remember', '--as', 'ada', `kept ${i}`);
+    ok('journal', '--as', 'ada', `wrote ${i}`);
+    ok('letter', '--as', 'bo', 'ada', `sent ${i}`);
+  }
+  const reads = ['recall', 'journal', 'letters'];
+  for (const c of reads) assert.doesNotMatch(ok(c, '--as', 'ada'), /older/);
+  tick();
+  ok('remember', '--as', 'ada', 'kept 11');
+  ok('journal', '--as', 'ada', 'wrote 11');
+  ok('letter', '--as', 'bo', 'ada', 'sent 11');
+  for (const c of reads) {
+    assert.match(ok(c, '--as', 'ada'), /^\(1 older; --all to see them\)/);
+    assert.doesNotMatch(ok(c, '--as', 'ada', '--all'), /older/);
+  }
+});
+
 test('errors are friendly and set a failing exit code', () => {
   const r = w('post', 'Title', 'Body');
   assert.equal(r.code, 1);
