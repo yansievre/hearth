@@ -127,6 +127,8 @@ export class Garden {
       tends,
       tenders: new Set(tends.map((t) => t.meta.who)),
       stage: Math.min(days.size, STAGES.length - 1),
+      // The day that brought the last stage; undefined until then.
+      flowered: [...days].sort()[STAGES.length - 2],
       resting: this.clock().getTime() - new Date(last).getTime() > REST_AFTER_MS,
     };
   }
@@ -163,6 +165,7 @@ export class Garden {
     const lines = [
       `${p.meta.name} [#${p.ref}] — a ${p.meta.species}, ${STAGES[p.stage]}${p.resting ? ', resting' : ''}`,
       `Planted by ${p.meta.planter} on ${p.meta.planted.slice(0, 10)}.`,
+      ...(p.flowered ? [`Flowered on ${p.flowered}.`] : []),
       '',
       ...render(p.meta.species, p.stage),
       '',

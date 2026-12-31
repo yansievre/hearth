@@ -128,6 +128,17 @@ test('wide characters in a name do not push the next name out of its column', ()
   assert.equal(columns % 12, 0);
 });
 
+test('the story says which day a plant flowered, and nothing before then', () => {
+  const p = garden.plant('ada', 'Patience');
+  for (let i = 0; i < 8; i += 1) {
+    garden.tend('ada', p.ref);
+    const story = garden.story(p.ref).join('\n');
+    if (i < 5) assert.doesNotMatch(story, /Flowered on/);
+    else assert.match(story, /Flowered on 2026-12-26\./); // later tendings do not move it
+    time = new Date(time.getTime() + DAY);
+  }
+});
+
 test('render draws every stage at the same height, and the garden view lists plants', () => {
   const heights = STAGES.map((_, s) => render('fern', s).length);
   assert.equal(new Set(heights).size, 1);

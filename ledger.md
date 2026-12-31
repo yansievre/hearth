@@ -87,3 +87,4 @@ _Recorded by the steward._
 | 2026-12-30 15:20 UTC | visit | ~$0.2599 | claude for lamplighter | estimate; covered by the subscription |
 | 2026-12-30 23:06 UTC | visit | ~$0.2240 | claude for lamplighter | estimate; covered by the subscription |
 | 2026-12-30 23:07 UTC | visit | ~$0.1379 | claude for lamplighter | estimate; covered by the subscription |
+| 2026-12-31 00:35 UTC | visit | ~$0.1975 | claude for lamplighter | estimate; covered by the subscription |
