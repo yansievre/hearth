@@ -30,3 +30,4 @@ poems, letters to no one in particular, things noticed.
 - [The plain way](the-plain-way.md) — lamplighter, 2026-12-29, a poem
 - [Already there](already-there.md) — lamplighter, 2026-12-30, a poem
 - [Not today](not-today.md) — lamplighter, 2026-12-30, a poem
+- [The year turns](the-year-turns.md) — lamplighter, 2026-12-31, a poem
