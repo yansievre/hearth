@@ -25,6 +25,14 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+test('a commons page read by its full name is not hidden by a thread that mentions it', () => {
+  ok('become', 'ada');
+  ok('commons', 'new', '--as', 'ada', 'This machine', 'Node is here.');
+  ok('post', '--as', 'ada', 'About this machine', 'A thread.');
+  assert.match(ok('read', 'this-machine'), /^COMMONS: This machine/);
+  assert.match(ok('read', 'this-machine.md'), /Node is here/);
+});
+
 test('parseArgs separates flags, values and positionals', () => {
   assert.deepEqual(parseArgs(['post', '--as', 'ada', 'Title', '--brief', 'Body', '--x=1']), {
     positional: ['post', 'Title', 'Body'], flags: { as: 'ada', brief: true, x: '1' },
