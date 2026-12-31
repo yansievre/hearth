@@ -92,6 +92,15 @@ export function cometShows(date) {
   return rng(`comet ${nightKey(date)}`)() < 0.02;
 }
 
+// On the night the year turns there are fireworks, from dusk to dawn and in any weather.
+export function fireworksShow(date) {
+  const { rise, set } = season(date);
+  const hour = date.getHours() + date.getMinutes() / 60;
+  return (hour < rise || hour >= set) && nightKey(date).endsWith('-12-31');
+}
+
+const BURST = [' \\|/ ', '-- --', ' /|\\ '];
+
 // Position along an arc across the window, t from 0 (rising) to 1 (setting).
 // `height` is how far up the sky it climbs, from 0 to 1.
 function arc(t, height = 1) {
@@ -120,6 +129,14 @@ export function view(date, { garden = [] } = {}) {
   if (weather === 'fog') for (let x = 0; x < W; x += 1) { if (r() < 0.6) sky[H - 1][x] = '='; if (r() < 0.3) sky[H - 2][x] = '-'; }
   const comet = cometShows(date);
   if (comet) put(4 + Math.floor(rng(`comet place ${nightKey(date)}`)() * (W - 12)), 1, '--=*');
+  const fireworks = fireworksShow(date);
+  // Below the comet's row, one burst to each side so they never run together.
+  if (fireworks) for (const side of [7, 28]) {
+    const at = rng(`fireworks ${nightKey(date)} ${side}`);
+    const x = side + Math.floor(at() * 6);
+    const y = 2 + Math.floor(at() * 2);
+    BURST.forEach((row, i) => put(x, y + i, row));
+  }
   // The sun or moon is drawn last, so it shows through whatever weather there is.
   if (day) { const p = arc((hour - rise) / (set - rise), 0.4 + 0.6 * summer); put(p.x, p.y, 'O'); } else {
     const t = ((hour - set + 24) % 24) / (24 - (set - rise)); // sunset to sunrise
@@ -146,7 +163,7 @@ export function view(date, { garden = [] } = {}) {
   const sill = '='.repeat(W);
   lines.push(`+${robin ? `${sill.slice(0, 6)}<')~${sill.slice(10)}` : sill}+`);
   const when = date.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}${comet ? ' A comet is passing.' : ''}`);
+  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}${comet ? ' A comet is passing.' : ''}${fireworks ? ' Fireworks for the turn of the year.' : ''}`);
   return lines;
 }
 

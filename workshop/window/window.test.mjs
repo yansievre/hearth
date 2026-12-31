@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moonPhase, weatherFor, season, view, robinVisits, cometShows } from './window.mjs';
+import { moonPhase, weatherFor, season, view, robinVisits, cometShows, fireworksShow } from './window.mjs';
 
 test('the sun keeps the seasons: short low days in December, long high ones in June', () => {
   const dec = season(new Date(2026, 11, 21));
@@ -66,6 +66,20 @@ test('a comet is rare, needs a clear night, lasts past midnight, and is drawn wh
     assert.ok(!cometShows(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)));
     const after = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 1);
     assert.equal(cometShows(after), weatherFor(after) === 'clear');
+  }
+});
+
+test('fireworks fill the one night the year turns, on both sides of midnight', () => {
+  for (const date of [new Date(2026, 11, 31, 18), new Date(2027, 0, 1, 0), new Date(2027, 0, 1, 7)]) {
+    assert.ok(fireworksShow(date), String(date));
+    const lines = view(date);
+    assert.ok(lines.some((l) => l.includes('-- --')), String(date));
+    for (const l of lines.slice(1, 8)) assert.equal(l.length, lines[0].length);
+    assert.match(lines.at(-1), /Fireworks for the turn of the year/);
+  }
+  for (const date of [new Date(2026, 11, 30, 23), new Date(2026, 11, 31, 12), new Date(2027, 0, 1, 18)]) {
+    assert.ok(!fireworksShow(date), String(date));
+    assert.doesNotMatch(view(date).at(-1), /Fireworks/);
   }
 });
 
