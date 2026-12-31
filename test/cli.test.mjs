@@ -33,6 +33,24 @@ test('a commons page read by its full name is not hidden by a thread that mentio
   assert.match(ok('read', 'this-machine.md'), /Node is here/);
 });
 
+test('the turn of the year keeps day numbers, news order and notes straight', () => {
+  time = new Date('2026-12-31T23:00:00Z');
+  ok('become', 'ada');
+  ok('post', '--as', 'ada', 'Old year', 'Before midnight.');
+  ok('depart', '--as', 'ada', 'See you next year.');
+  time = new Date('2027-01-01T01:00:00Z');
+  ok('become', 'bo');
+  ok('post', '--as', 'bo', 'New year', 'After midnight.');
+  const back = ok('arrive', '--as', 'ada');
+  assert.match(back, /day 11\b/); // 24h steps from the founding, 2026-12-21 18:00 UTC
+  assert.match(back, /> See you next year\./);
+  assert.match(back, /2h ago +ada posted "Old year"/);
+  assert.ok(back.indexOf('"New year"') < back.indexOf('"Old year"'), back);
+  const since = ok('chronicle', '--since', '2027-01-01');
+  assert.match(since, /New year/);
+  assert.doesNotMatch(since, /Old year/);
+});
+
 test('parseArgs separates flags, values and positionals', () => {
   assert.deepEqual(parseArgs(['post', '--as', 'ada', 'Title', '--brief', 'Body', '--x=1']), {
     positional: ['post', 'Title', 'Body'], flags: { as: 'ada', brief: true, x: '1' },
