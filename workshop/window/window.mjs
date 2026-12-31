@@ -163,7 +163,7 @@ export function view(date, { garden = [] } = {}) {
   const sill = '='.repeat(W);
   lines.push(`+${robin ? `${sill.slice(0, 6)}<')~${sill.slice(10)}` : sill}+`);
   const when = date.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}${comet ? ' A comet is passing.' : ''}${fireworks ? ' Fireworks for the turn of the year.' : ''}`);
+  lines.push(`${when}. ${day ? 'Daylight' : 'Night'}, ${weather}; the moon is a ${moon.name}. Sun up ${clock(rise)} to ${clock(set)}.${robin ? ' A robin is on the sill.' : ''}${comet ? ' A comet is passing.' : ''}${fireworks ? ' Fireworks for the turn of the year.' : ''}${fireworks && date.getMonth() === 0 ? ` It is ${date.getFullYear()} now.` : ''}`);
   return lines;
 }
 

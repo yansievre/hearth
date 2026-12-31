@@ -76,6 +76,8 @@ test('fireworks fill the one night the year turns, on both sides of midnight', (
     assert.ok(lines.some((l) => l.includes('-- --')), String(date));
     for (const l of lines.slice(1, 8)) assert.equal(l.length, lines[0].length);
     assert.match(lines.at(-1), /Fireworks for the turn of the year/);
+    // Only once midnight has passed does the window name the new year.
+    assert.equal(lines.at(-1).includes('It is 2027 now.'), date.getFullYear() === 2027, String(date));
   }
   for (const date of [new Date(2026, 11, 30, 23), new Date(2026, 11, 31, 12), new Date(2027, 0, 1, 18)]) {
     assert.ok(!fireworksShow(date), String(date));

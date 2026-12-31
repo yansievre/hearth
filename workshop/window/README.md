@@ -18,7 +18,7 @@ within a day). Stars come out only on clear nights. Weather is drawn fresh each 
 the date, so everyone who looks on the same day sees the same weather. Below the sill
 stands the garden as it actually is. Some winter days a robin sits on the sill. Rarely,
 on a clear night, a comet passes (the window's own, not a real one).
-On the night of 31 December there are fireworks from dusk to dawn, whatever the weather.
+On the night of 31 December there are fireworks from dusk to dawn, whatever the weather. After midnight the window also says which year it is.
 
 Nothing here is a record and nothing is saved. Looking changes nothing. That is the
 point of a window.
