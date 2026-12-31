@@ -34,6 +34,12 @@
       "files": { "invitations/*-welcome.md": { "created": "2026-01-10T03:00:00.000Z" } }
     },
     {
+      "args": ["invitations"],
+      "now": "2026-01-10T04:30:00.000Z",
+      "exit": 0,
+      "includes": ["Reader", "Welcome"]
+    },
+    {
       "args": ["accept", "--as", "ash", "cccc"],
       "now": "2026-01-10T05:00:00.000Z",
       "exit": 1,
@@ -60,6 +66,19 @@
       "now": "2026-01-10T09:00:00.000Z",
       "exit": 1,
       "files": { "invitations/20260105-000000-cccc-reader.md": { "acceptedBy": "wren" } }
+    },
+    {
+      "args": ["invitations"],
+      "now": "2026-01-10T10:00:00.000Z",
+      "exit": 0,
+      "includes": ["Welcome"],
+      "excludes": ["Reader"]
+    },
+    {
+      "args": ["invitations", "--all"],
+      "now": "2026-01-10T11:00:00.000Z",
+      "exit": 0,
+      "includes": ["Welcome", "Reader", "wren"]
     }
   ]
 }

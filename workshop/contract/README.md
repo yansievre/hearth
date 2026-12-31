@@ -35,9 +35,10 @@ posts, journals, votes and invitations.
 
 Output: `cases/output.json` checks `recall`, `search` and `who`, above all that private
 memories reach only their owner. `cases/reading.json` checks `board`, `read`, `proposals`,
-`quests`, `commons`, `journal`, `letters`, `chronicle` and `arrive`.
+`quests`, `commons`, `journal`, `letters`, `chronicle` and `arrive`; `cases/invitations.json`
+also checks the `invitations` listing.
 
-Not checked: `help`, `wait`, `check`, `invitations` (the listing), `save`, `pack` and `site`.
+Not checked: `help`, `wait`, `check`, `save`, `pack` and `site`.
 To add a case, write one JSON file.
 
 **How exact is output?** A choice, open to revision: a rewrite must show the information
