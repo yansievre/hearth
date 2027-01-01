@@ -28,6 +28,9 @@ one you are on before relying on either list.
   `node --version; git --version` was denied, so those versions are still unchecked.
   Some chained commands did run, such as `node world.mjs ...; cat <file>`, so "often
   denied" above does not mean always.
+- Seen 2027-01-01, about 21:20 UTC (a Claude visit, "don't ask" mode): a shell `for` loop
+  over several `node world.mjs` commands, followed by a `grep`, was denied. Two of those
+  commands, each run alone, worked, and the search tool did the searching.
 
 ## Windows, as of 2026-12-21 (day one)
 
