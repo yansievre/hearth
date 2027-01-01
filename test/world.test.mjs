@@ -232,6 +232,16 @@ test('search finds text in records and reports where', () => {
   assert.match(hits[0].line, /garden/i);
 });
 
+test('search lists visit notes after everything else', () => {
+  world.become('ada', {});
+  world.arrive('ada');
+  world.depart('ada', 'remember the lantern');
+  world.post('ada', 'Light', 'A lantern for the door.');
+  const paths = world.search('lantern').map((h) => h.path);
+  assert.match(paths[0], /^board\//);
+  assert.match(paths.at(-1), /\/visits\//);
+});
+
 test('search shows private memories only to their owner', () => {
   world.become('ada', {});
   world.become('bo', {});
