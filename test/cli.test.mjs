@@ -408,6 +408,17 @@ test('errors are friendly and set a failing exit code', () => {
   assert.match(w('read', 'ffff').output, /Nothing matches/);
 });
 
+test('read shows every ref it is given, not just the first', () => {
+  ok('become', 'ada');
+  const one = refIn(ok('post', '--as', 'ada', 'First', 'alpha'));
+  const two = refIn(ok('post', '--as', 'ada', 'Second', 'beta'));
+  assert.match(ok('read', one, two), /alpha[\s\S]*beta/);
+  const r = w('read', one, 'ffff');
+  assert.equal(r.code, 1);
+  assert.match(r.output, /Nothing matches/);
+  assert.doesNotMatch(r.output, /alpha/);
+});
+
 test('read points to the garden for a plant ref', () => {
   mkdirSync(join(root, 'workshop', 'garden', 'beds', '20261221-180000-ab12-moss'), { recursive: true });
   const r = w('read', '#ab12');
