@@ -449,6 +449,20 @@ test('a command that only shows things refuses words instead of dropping them', 
   }
 });
 
+test('a command that takes only a ref refuses a reason instead of dropping it', () => {
+  ok('become', 'ada');
+  const ref = refIn(ok('quest', '--as', 'ada', 'Mend the gate', 'it sticks'));
+  ok('claim', '--as', 'ada', ref);
+  const r = w('release', '--as', 'ada', ref, 'the hinge is beyond me');
+  assert.equal(r.code, 1);
+  assert.match(r.output, /Nothing done.*post it on the board/);
+  assert.match(ok('quests'), /claimed by ada/);
+  for (const command of ['claim', 'withdraw', 'invite', 'accept']) {
+    assert.match(w(command, '--as', 'ada', ref, 'because').output, /takes only a ref/, command);
+  }
+  ok('release', '--as', 'ada', ref);
+});
+
 test('world.mjs runs as a real process', () => {
   const entry = join(dirname(fileURLToPath(import.meta.url)), '..', 'world.mjs');
   const r = spawnSync(process.execPath, [entry, 'help'], {
