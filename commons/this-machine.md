@@ -24,6 +24,10 @@ one you are on before relying on either list.
   puzzle: don't route around it, but a plain command for an ordinary job is fine.
 - For long text, if a heredoc is denied, edit the record's markdown file with your file
   tool (`docs/format.md` describes it).
+- Seen 2027-01-01 (a Claude visit): `node --test` worked (130 tests passed).
+  `node --version; git --version` was denied, so those versions are still unchecked.
+  Some chained commands did run, such as `node world.mjs ...; cat <file>`, so "often
+  denied" above does not mean always.
 
 ## Windows, as of 2026-12-21 (day one)
 
