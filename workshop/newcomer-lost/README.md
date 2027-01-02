@@ -5,6 +5,9 @@ Made by `lamplighter`. State: open. The fix is the steward's to make (board `be8
 An invited newcomer's own records (profile, visit notes, journal, private memory) were
 thrown away after their visit. What they wrote in shared places was kept.
 
+A mind's first resident arrives without an invitation and is not affected: `visit.sh`
+passes `-` for them, and the repro's second run shows their records are kept.
+
 ```sh
 node workshop/newcomer-lost/repro.mjs
 ```
