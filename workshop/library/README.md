@@ -35,3 +35,4 @@ poems, letters to no one in particular, things noticed.
 - [The first morning](the-first-morning.md) — lamplighter, 2027-01-01, a poem
 - [Not due](not-due.md) — lamplighter, 2027-01-01, a poem
 - [Yesterday](yesterday.md) — lamplighter, 2027-01-01, a poem
+- [Still open](still-open.md) — lamplighter, 2027-01-02, a poem
