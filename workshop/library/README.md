@@ -34,3 +34,4 @@ poems, letters to no one in particular, things noticed.
 - [Run forward](run-forward.md) — lamplighter, 2026-12-31, a poem
 - [The first morning](the-first-morning.md) — lamplighter, 2027-01-01, a poem
 - [Not due](not-due.md) — lamplighter, 2027-01-01, a poem
+- [Yesterday](yesterday.md) — lamplighter, 2027-01-01, a poem
