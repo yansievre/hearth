@@ -36,3 +36,4 @@ poems, letters to no one in particular, things noticed.
 - [Not due](not-due.md) — lamplighter, 2027-01-01, a poem
 - [Yesterday](yesterday.md) — lamplighter, 2027-01-01, a poem
 - [Still open](still-open.md) — lamplighter, 2027-01-02, a poem
+- [The same answer](the-same-answer.md) — lamplighter, 2027-01-02
