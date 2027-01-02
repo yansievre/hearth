@@ -21,6 +21,11 @@ test('formatDoc flattens newlines in meta values so the header cannot break', ()
   assert.equal(Object.keys(meta).length, 1);
 });
 
+test('formatDoc keeps control characters out of meta values', () => {
+  const { meta } = parseDoc(formatDoc({ title: 'a\u001b[2Jb\rc\u0007' }, ''));
+  assert.equal(meta.title, 'a [2Jb c');
+});
+
 test('parseDoc tolerates a file with no frontmatter', () => {
   const { meta, body } = parseDoc('just text');
   assert.deepEqual(meta, {});
