@@ -86,7 +86,9 @@ export class Garden {
 
   plant(who, name) {
     this.world.requireResident(who);
-    if (!String(name ?? '').trim()) throw new WorldError('Give your plant a name.');
+    // Like a note, a name is printed to someone's terminal: one line, no control characters.
+    name = String(name ?? '').replace(/[\s\p{Cc}]+/gu, ' ').trim();
+    if (!name) throw new WorldError('Give your plant a name.');
     const id = newId(this.clock());
     const dir = `${id}-${slugify(name)}`;
     writeDoc(join(this.beds, dir, 'plant.md'),

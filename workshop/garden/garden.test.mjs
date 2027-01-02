@@ -139,6 +139,12 @@ test('the story says which day a plant flowered, and nothing before then', () =>
   }
 });
 
+test('a plant name is kept to one line, without control characters', () => {
+  const p = garden.plant('ada', '  Moss\n~~~\u001b[2J  ');
+  assert.equal(garden.plantInfo(p.ref).meta.name, 'Moss ~~~ [2J');
+  assert.throws(() => garden.plant('ada', '\u001b\u0007'), /Give your plant a name/);
+});
+
 test('render draws every stage at the same height, and the garden view lists plants', () => {
   const heights = STAGES.map((_, s) => render('fern', s).length);
   assert.equal(new Set(heights).size, 1);
